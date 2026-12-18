@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HAGERE BET</title>
+  <style>
+    :root { --bg:#114b2b; --dark:#0b351e; --card:#186239; --gold:#f4c430; --red:#c81d25; --white:#fff; --muted:#cde3d6; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--white); padding-bottom:92px; }
+    header { position:sticky; top:0; z-index:20; display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--dark); border-bottom:1px solid rgba(255,255,255,.14); }
+    .brand { display:flex; align-items:center; gap:8px; color:var(--gold); font-weight:900; cursor:pointer; }
+    .logo { width:34px; height:34px; display:grid; place-items:center; border:2px solid var(--gold); border-radius:50%; background:#082716; }
+    .actions { display:flex; gap:6px; }
+    .pill, button { border:none; cursor:pointer; }
+    .pill { padding:7px 11px; border-radius:999px; background:var(--card); color:#fff; }
+    .pill.gold { background:var(--gold); color:#111; font-weight:800; }
+    main { max-width:540px; margin:auto; padding:12px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .game { overflow:hidden; border:1px solid rgba(255,255,255,.14); border-radius:14px; background:var(--card); box-shadow:0 6px 16px rgba(0,0,0,.22); cursor:pointer; }
+    .thumb { height:126px; display:grid; place-items:center; background:linear-gradient(135deg,#f97316,#451a03); }
+    .thumb.alt1 { background:linear-gradient(135deg,#28282e,#ef1d48); }
+    .thumb.alt2 { background:linear-gradient(135deg,#09090b,#facc15); }
+    .thumb.alt3 { background:linear-gradient(135deg,#047857,#022c22); }
+    .thumb strong { max-width:90%; text-align:center; font-size:23px; text-shadow:0 2px 8px rgba(0,0,0,.5); }
+    .game-info { padding:9px; text-align:center; }
+    .game-info b { display:block; }
+    .game-info small { color:var(--muted); }
+    .modal { position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,.72); }
+    .modal.open { display:flex; }
+    .panel { width:min(520px,100%); max-height:88vh; overflow:auto; border:1px solid rgba(255,255,255,.14); border-radius:16px; background:var(--bg); padding:16px; }
+    .row { display:flex; justify-content:space-between; align-items:center; }
+    .circle { width:34px; height:34px; border-radius:50%; background:var(--card); color:#fff; }
+    .tabs { display:flex; gap:6px; margin:12px 0; }
+    .tabs button { flex:1; padding:8px 5px; border-radius:9px; background:var(--card); color:#fff; font-weight:700; }
+    .tabs button.active { background:var(--gold); color:#111; }
+    form { margin:0; }
+    .field { margin-bottom:10px; }
+    label { display:block; margin-bottom:4px; color:var(--muted); font-size:13px; }
+    input, select { width:100%; padding:10px 12px; border:1px solid rgba(255,255,255,.14); border-radius:10px; background:var(--card); color:#fff; }
+    .submit { width:100%; padding:11px; border-radius:10px; background:var(--gold); color:#111; font-weight:900; }
+    .status { min-height:18px; margin-top:8px; color:var(--gold); font-size:13px; }
+    .box { margin-bottom:12px; padding:12px; border:1px dashed var(--gold); border-radius:12px; background:var(--card); }
+    .history { padding:10px; margin-bottom:8px; border:1px solid rgba(255,255,255,.14); border-radius:12px; background:var(--card); }
+    nav { position:fixed; z-index:50; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(5,1fr); padding:8px 4px 10px; border-top:1px solid #e5e7eb; background:#fff; }
+    nav button { display:flex; flex-direction:column; align-items:center; gap:3px; background:none; color:#4b5563; font-size:11px; font-weight:700; }
+    nav button.active { color:var(--red); }
+    nav span { font-size:18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" id="brand"><div class="logo">HB</div><span>HAGERE BET</span></div>
+    <div class="actions" id="guest">
+      <button class="pill" data-action="login">Login</button>
+      <button class="pill gold" data-action="register">Register</button>
+    </div>
+    <div class="actions" id="account" style="display:none">
+      <button class="pill" id="balance">0.00 ETB</button>
+      <button class="pill gold" data-action="deposit">Deposit</button>
+    </div>
+  </header>
+
+  <main>
+    <h3>Demo Games</h3>
+    <div class="grid" id="games"></div>
+  </main>
+
+  <div class="modal" id="authModal">
+    <div class="panel">
+      <div class="row"><h3 id="authTitle">Login</h3><button class="circle" data-close="authModal">✕</button></div>
+      <div class="tabs"><button class="active" id="loginTab">Login</button><button id="registerTab">Register</button></div>
+      <form id="loginForm">
+        <div class="field"><label>Phone</label><input id="loginPhone" type="tel" required></div>
+        <div class="field"><label>Password</label><input id="loginPass" type="password" required></div>
+        <button class="submit">Login</button>
+      </form>
+      <form id="registerForm" style="display:none">
+        <div class="field"><label>Full Name</label><input id="regName" required></div>
+        <div class="field"><label>Phone</label><input id="regPhone" type="tel" required></div>
+        <div class="field"><label>Password</label><input id="regPass" type="password" minlength="6" required></div>
+        <button class="submit">Create Account</button>
+      </form>
+      <div class="status" id="authStatus"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="gameModal">
+    <div class="panel">
+      <div class="row"><h3 id="gameTitle">Demo</h3><button class="circle" data-close="gameModal">✕</button></div>
+      <div class="box" style="text-align:center"><strong id="multiplier" style="font-size:34px;color:var(--gold)">1.00x</strong></div>
+      <button class="submit" id="runRound">Run Demo Round</button>
+      <div class="status" id="gameStatus">Demo mode only — no real balance is deducted.</div>
+    </div>
+  </div>
+
+  <div class="modal" id="depositModal">
+    <div class="panel">
+      <div class="row"><h3>Deposit</h3><button class="circle" data-close="depositModal">✕</button></div>
+      <div class="box"><strong>TeleBirr</strong><br>0967339098 — Natnael</div>
+      <form id="depositForm">
+        <div class="field"><label>Amount (ETB)</label><input id="depositAmount" type="number" min="50" max="20000" value="50" required></div>
+        <div class="field"><label>Transaction ID</label><input id="depositTx" required></div>
+        <button class="submit">Submit Deposit</button>
+      </form>
+      <div class="status" id="depositStatus"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="profileModal">
+    <div class="panel">
+      <div class="row"><h3>Profile</h3><button class="circle" data-close="profileModal">✕</button></div>
+      <div class="box" id="profileDetails"></div>
+      <button class="pill" id="logout">Logout</button>
+    </div>
+  </div>
+
+  <nav>
+    <button class="active" data-nav="home"><span>⌂</span>Home</button>
+    <button data-nav="games"><span>◆</span>Games</button>
+    <button data-nav="profile"><span>♙</span>Profile</button>
+    <button data-nav="history"><span>▤</span>Histories</button>
+    <button data-nav="affiliate"><span>◎</span>Affiliate</button>
+  </nav>
+
+  <script>
+    const KEY = 'hagere_bet_demo';
+    let state = JSON.parse(localStorage.getItem(KEY) || '{"users":{},"currentUser":null,"deposits":[]}');
+    const games = [
+      ['Aviator','Demo Crash','alt1'], ['Chicken Road','Demo Crash',''],
+      ['Jet X','Demo Crash','alt2'], ['Fast Keno','Demo Instant','alt3']
+    ];
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function save(){ localStorage.setItem(KEY, JSON.stringify(state)); renderAuth(); }
+    function user(){ return state.currentUser ? state.users[state.currentUser] : null; }
+    function open(id){ document.getElementById(id).classList.add('open'); }
+    function close(id){ document.getElementById(id).classList.remove('open'); }
+    function renderGames(){
+      document.getElementById('games').innerHTML = games.map((g,i) =>
+        `<article class="game" data-game="${i}"><div class="thumb ${g[2]}"><strong>${g[0]}</strong></div><div class="game-info"><b>${g[0]}</b><small>${g[1]}</small></div></article>`
+      ).join('');
+    }
+    function renderAuth(){
+      const u=user();
+      document.getElementById('guest').style.display=u?'none':'flex';
+      document.getElementById('account').style.display=u?'flex':'none';
+      if(u){
+        document.getElementById('balance').textContent=Number(u.balance||0).toFixed(2)+' ETB';
+        document.getElementById('profileDetails').innerHTML=`<strong>Name:</strong> ${esc(u.name)}<br><strong>Phone:</strong> ${esc(u.phone)}<br><strong>Balance:</strong> ${Number(u.balance||0).toFixed(2)} ETB`;
+      }
+    }
+    function switchAuth(mode){
+      const reg=mode==='register';
+      document.getElementById('authTitle').textContent=reg?'Register':'Login';
+      document.getElementById('loginTab').classList.toggle('active',!reg);
+      document.getElementById('registerTab').classList.toggle('active',reg);
+      document.getElementById('loginForm').style.display=reg?'none':'block';
+      document.getElementById('registerForm').style.display=reg?'block':'none';
+      open('authModal');
+    }
+    document.getElementById('loginTab').onclick=()=>switchAuth('login');
+    document.getElementById('registerTab').onclick=()=>switchAuth('register');
+    document.getElementById('registerForm').onsubmit=e=>{
+      e.preventDefault();
+      const name=document.getElementById('regName').value.trim(), phone=document.getElementById('regPhone').value.trim(), pass=document.getElementById('regPass').value;
+      state.users[phone]={name,phone,pass,balance:state.users[phone]?.balance||0};
+      state.currentUser=phone; save(); close('authModal');
+    };
+    document.getElementById('loginForm').onsubmit=e=>{
+      e.preventDefault();
+      const phone=document.getElementById('loginPhone').value.trim(), pass=document.getElementById('loginPass').value, u=state.users[phone];
+      if(!u||u.pass!==pass){ document.getElementById('authStatus').textContent='Invalid credentials.'; return; }
+      state.currentUser=phone; save(); close('authModal');
+    };
+    document.getElementById('logout').onclick=()=>{state.currentUser=null;save();close('profileModal')};
+    document.getElementById('depositForm').onsubmit=e=>{
+      e.preventDefault();
+      if(!user()) return switchAuth('login');
+      const amount=Number(document.getElementById('depositAmount').value), tx=document.getElementById('depositTx').value.trim();
+      state.deposits.unshift({amount,tx,status:'pending',phone:user().phone,time:new Date().toISOString()});
+      save(); document.getElementById('depositStatus').textContent='Submitted for admin approval.';
+    };
+    document.getElementById('runRound').onclick=()=>{
+      const n=(1.15+Math.random()*6.8).toFixed(2);
+      document.getElementById('multiplier').textContent=n+'x';
+      document.getElementById('gameStatus').textContent='Demo round finished at '+n+'x.';
+    };
+    document.addEventListener('click',e=>{
+      const closeBtn=e.target.closest('[data-close]');
+      if(closeBtn) close(closeBtn.dataset.close);
+      const action=e.target.closest('[data-action]');
+      if(action){
+        if(action.dataset.action==='login') switchAuth('login');
+        if(action.dataset.action==='register') switchAuth('register');
+        if(action.dataset.action==='deposit'){ if(user())open('depositModal');else switchAuth('login'); }
+      }
+      const game=e.target.closest('[data-game]');
+      if(game){ document.getElementById('gameTitle').textContent=games[Number(game.dataset.game)][0]+' (Demo)'; open('gameModal'); }
+      const nav=e.target.closest('[data-nav]');
+      if(nav){
+        document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===nav));
+        if(nav.dataset.nav==='profile'){ if(user())open('profileModal');else switchAuth('login'); }
+        if(nav.dataset.nav==='games') document.querySelector('main').scrollIntoView({behavior:'smooth'});
+      }
+    });
+    renderGames(); renderAuth();
+  </script>
+</body>
+</html>
