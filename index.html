@@ -1,209 +1,589 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="am">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HAGERE BET</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hagere Bet</title>
   <style>
-    :root { --bg:#114b2b; --dark:#0b351e; --card:#186239; --gold:#f4c430; --red:#c81d25; --white:#fff; --muted:#cde3d6; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--white); padding-bottom:92px; }
-    header { position:sticky; top:0; z-index:20; display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--dark); border-bottom:1px solid rgba(255,255,255,.14); }
-    .brand { display:flex; align-items:center; gap:8px; color:var(--gold); font-weight:900; cursor:pointer; }
-    .logo { width:34px; height:34px; display:grid; place-items:center; border:2px solid var(--gold); border-radius:50%; background:#082716; }
-    .actions { display:flex; gap:6px; }
-    .pill, button { border:none; cursor:pointer; }
-    .pill { padding:7px 11px; border-radius:999px; background:var(--card); color:#fff; }
-    .pill.gold { background:var(--gold); color:#111; font-weight:800; }
-    main { max-width:540px; margin:auto; padding:12px; }
-    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-    .game { overflow:hidden; border:1px solid rgba(255,255,255,.14); border-radius:14px; background:var(--card); box-shadow:0 6px 16px rgba(0,0,0,.22); cursor:pointer; }
-    .thumb { height:126px; display:grid; place-items:center; background:linear-gradient(135deg,#f97316,#451a03); }
-    .thumb.alt1 { background:linear-gradient(135deg,#28282e,#ef1d48); }
-    .thumb.alt2 { background:linear-gradient(135deg,#09090b,#facc15); }
-    .thumb.alt3 { background:linear-gradient(135deg,#047857,#022c22); }
-    .thumb strong { max-width:90%; text-align:center; font-size:23px; text-shadow:0 2px 8px rgba(0,0,0,.5); }
-    .game-info { padding:9px; text-align:center; }
-    .game-info b { display:block; }
-    .game-info small { color:var(--muted); }
-    .modal { position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,.72); }
+    :root { --bg:#111315; --surface:#1b1e21; --green:#9ef048; --purple:#6b4ce6; --text:#111827; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { margin:0; padding:0; background:#0b0d0f; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--text); }
+    .app { max-width:480px; margin:0 auto; min-height:100vh; background:#fff; position:relative; padding-bottom:78px; }
+    .app.dark-mode { background:var(--bg); color:#fff; padding-bottom:28px; }
+
+    .topbar { position:sticky; top:0; z-index:30; background:var(--bg); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid #262b30; }
+    .logo { font-style:italic; font-weight:900; line-height:1; cursor:pointer; user-select:none; }
+    .logo span { display:block; font-size:17px; color:var(--green); }
+    .logo small { display:block; font-size:15px; color:#fff; margin-left:6px; }
+    .hdr-actions { display:flex; gap:8px; align-items:center; }
+    .btn-reg { background:transparent; color:#fff; border:1px solid #6b7280; border-radius:7px; padding:7px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+    .btn-login { background:var(--green); color:#111315; border:none; border-radius:7px; padding:8px 14px; font-size:12px; font-weight:900; cursor:pointer; }
+    .wallet-chip { background:#1e2328; color:var(--green); border:1px solid #333b42; border-radius:7px; padding:6px 10px; font-size:12px; font-weight:800; cursor:pointer; }
+
+    .banner { position:relative; height:156px; overflow:hidden; padding:14px 16px; display:flex; flex-direction:column; justify-content:space-between; color:#fff; background:radial-gradient(circle at 78% 50%,#ff5500 0%,#b91c00 52%,#2b0400 100%); cursor:pointer; }
+    .banner::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,rgba(15,17,20,0.78) 0%,rgba(15,17,20,0.28) 62%,rgba(15,17,20,0.12) 100%); z-index:1; pointer-events:none; }
+    .banner img.plane { position:absolute; right:0; top:0; width:65%; height:100%; object-fit:cover; opacity:0.92; pointer-events:none; z-index:0; }
+    .banner .z { position:relative; z-index:2; }
+    .banner-title { font-size:19px; font-weight:600; }
+    .banner-sub { display:flex; align-items:center; gap:8px; margin-top:2px; }
+    .banner-num { font-size:42px; font-weight:900; color:#facc15; line-height:1; }
+    .banner-lbl { font-size:14px; font-weight:800; line-height:1.1; }
+    .banner-foot { display:flex; align-items:center; justify-content:space-between; }
+    .btn-dep { background:#facc15; color:#111315; border:none; border-radius:6px; padding:6px 12px; font-size:12px; font-weight:900; cursor:pointer; }
+    .banner-tag { font-size:10px; opacity:0.9; font-weight:700; }
+
+    .ticker { background:var(--purple); color:#fff; text-align:center; font-size:12px; font-weight:700; padding:6px 10px; }
+    .cats { display:flex; gap:10px; overflow-x:auto; padding:10px; background:#fff; border-bottom:1px solid #e5e7eb; scrollbar-width:none; }
+    .cats::-webkit-scrollbar { display:none; }
+    .cat { min-width:64px; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; padding-bottom:6px; border-bottom:3px solid transparent; }
+    .cat.active { border-bottom-color:var(--green); }
+    .cat .ico { width:44px; height:44px; border-radius:12px; background:#f3f4f6; display:grid; place-items:center; font-size:20px; }
+    .cat span { font-size:11px; font-weight:700; color:#111827; white-space:nowrap; }
+
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:10px; }
+    .card { position:relative; aspect-ratio:1/1; border-radius:10px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; color:#fff; text-align:left; padding:7px; cursor:pointer; box-shadow:0 3px 10px rgba(0,0,0,0.32); border:1px solid rgba(255,255,255,0.08); }
+    .card img.g-banner { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+    .card::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,0.04) 48%,rgba(0,0,0,0.86) 100%); z-index:1; }
+    .card .badge { position:absolute; top:0; left:0; font-size:9px; font-weight:900; padding:2px 6px; border-bottom-right-radius:6px; text-transform:uppercase; z-index:2; }
+    .card .g-name { position:relative; z-index:2; font-size:10.5px; font-weight:900; text-shadow:0 1px 4px rgba(0,0,0,0.95); line-height:1.15; }
+
+    .section { padding:12px; background:#f3f4f6; min-height:calc(100vh - 120px); }
+    .promo-card { background:#fff; border-radius:12px; overflow:hidden; margin-bottom:14px; border:1px solid #e5e7eb; }
+    .promo-img { width:100%; height:140px; object-fit:cover; display:block; background:#1b1e21; }
+    .promo-body { padding:14px; }
+    .btn-more { background:var(--green); color:#111315; border:none; border-radius:7px; padding:8px 24px; font-size:12px; font-weight:800; cursor:pointer; float:right; }
+    .clear { clear:both; }
+    .bar-purple { width:100%; background:var(--purple); color:#fff; border:none; border-radius:8px; padding:14px; text-align:left; font-weight:800; font-size:14px; margin-bottom:10px; cursor:pointer; }
+    .bar-gray { width:100%; background:#7c7f82; color:#fff; border:none; border-radius:8px; padding:14px; text-align:left; font-weight:700; font-size:14px; margin-bottom:14px; cursor:pointer; }
+    .menu-row { display:flex; align-items:center; gap:12px; padding:12px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; color:#1f2937; }
+
+    .wallet-wrap { padding:14px; background:#111315; color:#fff; min-height:calc(100vh - 118px); }
+    .bal-card { background:#1b1e21; border:1px solid #2d333b; border-radius:12px; padding:14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
+    .bal-card b { font-size:22px; color:var(--green); }
+    .mode-switch { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+    .mode-btn { padding:11px; border-radius:9px; border:1px solid #374151; background:#1b1e21; color:#d1d5db; font-weight:800; font-size:13px; cursor:pointer; }
+    .mode-btn.active-dep { background:var(--green); color:#111315; border-color:var(--green); }
+    .mode-btn.active-wit { background:#facc15; color:#111315; border-color:#facc15; }
+    .panel-card { background:#1b1e21; border:1px solid #2d333b; border-radius:12px; padding:14px; }
+
+    .acc-pills { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+    .acc-pill { background:#111315; color:#d1d5db; border:1px solid #374151; border-radius:999px; padding:6px 11px; font-size:11px; font-weight:800; cursor:pointer; }
+    .acc-pill.active { background:var(--green); color:#111315; border-color:var(--green); }
+
+    .auth-wrap { padding:16px; }
+    .auth-title { text-align:center; font-size:24px; font-weight:700; margin:10px 0 6px; }
+    .auth-note { text-align:center; font-size:12px; color:#9ca3af; margin-bottom:14px; line-height:1.4; }
+    .field { margin-bottom:12px; }
+    .field label { display:block; font-size:12px; margin-bottom:5px; color:#e5e7eb; }
+    .input-box { display:flex; align-items:center; background:#16191d; border:1px solid #4b5563; border-radius:8px; padding:0 11px; }
+    .input-box span { color:#9ca3af; font-size:14px; margin-right:8px; }
+    .input-box input,.input-box select,.input-box textarea { width:100%; background:transparent; border:none; color:#fff; padding:11px 0; font-size:13px; outline:none; font-family:inherit; resize:vertical; }
+    .input-box select option { background:#16191d; color:#fff; }
+    .eye-btn { background:none; border:none; color:#9ca3af; font-size:15px; cursor:pointer; }
+    .btn-submit { width:100%; background:#262a2f; color:#e5e7eb; border:none; border-radius:8px; padding:12px; font-size:14px; font-weight:800; cursor:pointer; }
+    .btn-submit.ready { background:var(--green); color:#111315; }
+    .btn-submit.warn { background:#facc15; color:#111315; }
+    .btn-danger { background:#ef4444; color:#fff; border:none; border-radius:6px; padding:6px 10px; font-size:11px; font-weight:800; cursor:pointer; }
+    .auth-link { text-align:center; margin-top:16px; font-size:13px; color:#9ca3af; }
+    .auth-link button { background:none; border:none; color:#fff; font-weight:800; cursor:pointer; text-decoration:underline; }
+
+    .support-fab { position:fixed; right:14px; bottom:76px; width:52px; height:52px; border-radius:50%; border:2px solid #fff; background:var(--green); color:#111315; font-size:22px; font-weight:900; box-shadow:0 4px 12px rgba(0,0,0,0.3); cursor:pointer; z-index:25; }
+    .bottom-nav { position:fixed; left:50%; bottom:0; transform:translateX(-50%); width:100%; max-width:480px; height:62px; background:var(--bg); border-top:1px solid #262b30; display:flex; align-items:center; justify-content:space-around; z-index:35; }
+    .nav-btn { flex:1; background:none; border:none; color:#9ca3af; font-size:11px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; }
+    .nav-btn.active { color:var(--green); }
+    .home-btn { width:56px; height:56px; border-radius:50%; border:4px solid var(--bg); background:var(--green); color:#111315; font-size:22px; margin-top:-26px; cursor:pointer; display:grid; place-items:center; }
+
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,0.78); display:none; align-items:center; justify-content:center; padding:12px; z-index:50; }
     .modal.open { display:flex; }
-    .panel { width:min(520px,100%); max-height:88vh; overflow:auto; border:1px solid rgba(255,255,255,.14); border-radius:16px; background:var(--bg); padding:16px; }
-    .row { display:flex; justify-content:space-between; align-items:center; }
-    .circle { width:34px; height:34px; border-radius:50%; background:var(--card); color:#fff; }
-    .tabs { display:flex; gap:6px; margin:12px 0; }
-    .tabs button { flex:1; padding:8px 5px; border-radius:9px; background:var(--card); color:#fff; font-weight:700; }
-    .tabs button.active { background:var(--gold); color:#111; }
-    form { margin:0; }
-    .field { margin-bottom:10px; }
-    label { display:block; margin-bottom:4px; color:var(--muted); font-size:13px; }
-    input, select { width:100%; padding:10px 12px; border:1px solid rgba(255,255,255,.14); border-radius:10px; background:var(--card); color:#fff; }
-    .submit { width:100%; padding:11px; border-radius:10px; background:var(--gold); color:#111; font-weight:900; }
-    .status { min-height:18px; margin-top:8px; color:var(--gold); font-size:13px; }
-    .box { margin-bottom:12px; padding:12px; border:1px dashed var(--gold); border-radius:12px; background:var(--card); }
-    .history { padding:10px; margin-bottom:8px; border:1px solid rgba(255,255,255,.14); border-radius:12px; background:var(--card); }
-    nav { position:fixed; z-index:50; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(5,1fr); padding:8px 4px 10px; border-top:1px solid #e5e7eb; background:#fff; }
-    nav button { display:flex; flex-direction:column; align-items:center; gap:3px; background:none; color:#4b5563; font-size:11px; font-weight:700; }
-    nav button.active { color:var(--red); }
-    nav span { font-size:18px; }
+    .modal-box { width:100%; max-width:455px; max-height:90vh; overflow-y:auto; background:#1b1e21; color:#fff; border:1px solid #374151; border-radius:12px; padding:14px; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-weight:800; }
+    .modal-close { background:none; border:none; color:#9ca3af; font-size:20px; cursor:pointer; }
+    .search-inp { width:100%; background:#111315; border:1px solid #4b5563; border-radius:8px; padding:10px 12px; color:#fff; font-size:14px; outline:none; margin-bottom:10px; }
+    .toast { position:fixed; top:64px; left:50%; transform:translateX(-50%); background:#111315; color:var(--green); border:1px solid var(--green); padding:8px 16px; border-radius:999px; font-size:12px; font-weight:800; z-index:60; display:none; }
+    .hidden { display:none !important; }
+
+    .tabs { display:flex; gap:5px; margin-bottom:12px; flex-wrap:wrap; }
+    .tab-btn { flex:1; min-width:62px; background:#111315; color:#9ca3af; border:1px solid #2d333b; border-radius:7px; padding:7px 5px; font-size:10.5px; font-weight:800; cursor:pointer; }
+    .tab-btn.active { background:var(--green); color:#111315; border-color:var(--green); }
+    .req-card { background:#111315; border:1px solid #2d333b; border-radius:9px; padding:10px; margin-bottom:8px; font-size:12px; }
+    .req-top { display:flex; justify-content:space-between; align-items:center; font-weight:800; gap:8px; }
+    .req-meta { color:#9ca3af; font-size:11px; margin-top:4px; }
+    .req-actions { display:flex; gap:8px; margin-top:8px; }
+    .btn-acc { flex:1; background:#22c55e; color:#052e16; border:none; border-radius:6px; padding:7px; font-weight:900; font-size:11px; cursor:pointer; }
+    .btn-rej { flex:1; background:#ef4444; color:#fff; border:none; border-radius:6px; padding:7px; font-weight:900; font-size:11px; cursor:pointer; }
+    .st-pending { color:#facc15; } .st-approved { color:#4ade80; } .st-rejected { color:#f87171; }
+    .pub-box { background:#111315; border:1px solid #2d333b; border-radius:9px; padding:10px; margin-bottom:10px; font-size:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .copy-btn { background:#262b30; color:var(--green); border:1px solid #3f4750; border-radius:7px; padding:7px 10px; font-size:11px; font-weight:800; cursor:pointer; }
+    .ss-preview { width:100%; max-height:190px; object-fit:contain; border-radius:8px; border:1px solid #2d333b; margin-top:8px; background:#0b0d0f; }
+    .file-inp { width:100%; background:#16191d; border:1px dashed #4b5563; border-radius:8px; padding:9px; color:#d1d5db; font-size:12px; }
+    .banner-row { display:flex; align-items:center; gap:10px; background:#111315; border:1px solid #2d333b; border-radius:9px; padding:8px; margin-bottom:8px; }
+    .banner-thumb { width:72px; height:48px; object-fit:cover; border-radius:6px; border:1px solid #374151; }
+    .banner-meta { flex:1; min-width:0; }
+    .banner-meta b { display:block; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .banner-meta small { color:#9ca3af; font-size:10px; }
+
+    .game-stage { background:#090b0e; border:1px solid #2b3138; border-radius:12px; padding:12px; }
+    .radar { position:relative; height:190px; border-radius:10px; overflow:hidden; background:radial-gradient(circle at 20% 90%,#3b0812 0%,#111318 65%,#07080a 100%); display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+    .radar-mult { font-size:42px; font-weight:900; color:#fff; z-index:2; }
+    .radar-mult.cashed { color:var(--green); }
+    .radar-plane { position:absolute; width:46px; height:46px; border-radius:10px; overflow:hidden; left:10%; bottom:12%; transition:transform 0.08s linear; z-index:2; }
+    .radar-plane img { width:100%; height:100%; object-fit:cover; }
+    .bet-row { display:flex; gap:8px; margin-bottom:10px; }
+    .bet-row input { flex:1; background:#14171a; border:1px solid #3f4750; border-radius:8px; padding:10px; color:#fff; font-size:14px; outline:none; }
+    .slot-reels { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
+    .reel { background:#14171a; border:1px solid #374151; border-radius:10px; padding:8px; height:92px; overflow:hidden; display:grid; place-items:center; }
+    .reel img { width:100%; height:100%; object-fit:cover; border-radius:7px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand" id="brand"><div class="logo">HB</div><span>HAGERE BET</span></div>
-    <div class="actions" id="guest">
-      <button class="pill" data-action="login">Login</button>
-      <button class="pill gold" data-action="register">Register</button>
-    </div>
-    <div class="actions" id="account" style="display:none">
-      <button class="pill" id="balance">0.00 ETB</button>
-      <button class="pill gold" data-action="deposit">Deposit</button>
-    </div>
-  </header>
+  <div id="app" class="app">
+    <div id="toast" class="toast"></div>
 
-  <main>
-    <h3>Demo Games</h3>
-    <div class="grid" id="games"></div>
-  </main>
+    <header id="header" class="topbar">
+      <div class="logo" onclick="handleLogoTap()"><span>HAGERE</span><small>B⚡T</small></div>
+      <div id="guest-actions" class="hdr-actions">
+        <button class="btn-reg" onclick="go('register')">REGISTER</button>
+        <button class="btn-login" onclick="go('login')">LOGIN</button>
+      </div>
+      <div id="user-actions" class="hdr-actions hidden">
+        <button class="wallet-chip" onclick="openWalletTab('deposit')">ETB <span id="bal-val">0.00</span></button>
+        <button class="btn-reg" onclick="logout()">Logout</button>
+      </div>
+    </header>
 
-  <div class="modal" id="authModal">
-    <div class="panel">
-      <div class="row"><h3 id="authTitle">Login</h3><button class="circle" data-close="authModal">✕</button></div>
-      <div class="tabs"><button class="active" id="loginTab">Login</button><button id="registerTab">Register</button></div>
-      <form id="loginForm">
-        <div class="field"><label>Phone</label><input id="loginPhone" type="tel" required></div>
-        <div class="field"><label>Password</label><input id="loginPass" type="password" required></div>
-        <button class="submit">Login</button>
+    <section id="view-home">
+      <div class="banner" onclick="openHeroDetails()">
+        <img id="hero-img" class="plane" src="./11671.jpg" alt="Promo" onerror="this.style.display='none'" />
+        <div class="z">
+          <div id="hero-title" class="banner-title">Deposit <b>50 birr</b></div>
+          <div class="banner-sub"><span>get</span><span id="hero-num" class="banner-num">10</span><span id="hero-lbl" class="banner-lbl">free<br/>bets</span></div>
+        </div>
+        <div class="z banner-foot">
+          <button id="hero-cta" class="btn-dep" onclick="event.stopPropagation(); openWalletTab('deposit')">Deposit now</button>
+          <span id="hero-tag" class="banner-tag">hagerebet.com | 21+</span>
+        </div>
+      </div>
+      <div id="ticker" class="ticker">251***246 won 14.80 ETB <u>Aviator (1.48x)</u></div>
+      <div class="cats">
+        <div class="cat" onclick="go('promo')"><div class="ico">🎁</div><span>ጥቅል</span></div>
+        <div class="cat" onclick="filterCat('bigfive',this)"><div class="ico">✈️</div><span>Big Five</span></div>
+        <div class="cat active" onclick="filterCat('all',this)"><div class="ico">🎮</div><span>ተወዳጅ</span></div>
+        <div class="cat" onclick="filterCat('slots',this)"><div class="ico">🎰</div><span>አቅራቢዎች</span></div>
+        <div class="cat" onclick="filterCat('winners',this)"><div class="ico">🏆</div><span>ትልልቅ ያሸንፉ</span></div>
+        <div class="cat" onclick="go('promo')"><div class="ico">⭐</div><span>ሳፋሪ ስታር</span></div>
+      </div>
+      <div id="home-grid" class="grid"></div>
+      <button class="support-fab" onclick="toast('ድጋፍ፡ @hagerebet_support')">🎧</button>
+    </section>
+
+    <section id="view-promo" class="section hidden">
+      <h2 style="margin:0 0 10px">ጥቅል / Promotions</h2>
+      <div id="promo-list"></div>
+    </section>
+
+    <section id="view-wallet" class="wallet-wrap hidden">
+      <div class="bal-card"><div><div style="font-size:11px;color:#9ca3af">Balance</div><b id="wallet-bal-disp">0.00 ETB</b></div><button class="btn-reg" onclick="openHistory()">Requests</button></div>
+      <div class="mode-switch"><button id="btn-mode-dep" class="mode-btn active-dep" onclick="setWalletMode('deposit')">Deposit</button><button id="btn-mode-wit" class="mode-btn" onclick="setWalletMode('withdraw')">Withdraw</button></div>
+      <div id="wallet-deposit-box" class="panel-card">
+        <h3 style="margin:0 0 8px;color:#9ef048">Deposit Request</h3>
+        <div id="wallet-acc-pills" class="acc-pills"></div>
+        <div class="pub-box"><div><div><b>Account:</b> <span id="pub-acc-disp">Telebirr 09XXXXXXXX</span></div><div id="pub-holder-disp" style="color:#9ca3af;font-size:11px">Hagere Bet Official</div></div><button type="button" class="copy-btn" onclick="copyPublicAccount()">📋 Copy</button></div>
+        <div class="field"><label>Amount (ETB)</label><div class="input-box"><input id="dep-amt" type="number" min="10" value="50" /></div></div>
+        <div class="field"><label>Ref / Receipt</label><div class="input-box"><input id="dep-ref" type="text" placeholder="TX123456" /></div></div>
+        <div class="field"><label>Screenshot</label><input id="dep-ss" class="file-inp" type="file" accept="image/*" onchange="handleScreenshotPick(event)" /><img id="dep-ss-preview" class="ss-preview hidden" alt="SS" /></div>
+        <button class="btn-submit ready" onclick="submitDepositRequest()">Send Deposit Request</button>
+      </div>
+      <div id="wallet-withdraw-box" class="panel-card hidden">
+        <h3 style="margin:0 0 8px;color:#facc15">Withdraw Request</h3>
+        <div class="field"><label>Amount (ETB)</label><div class="input-box"><input id="wit-amt" type="number" min="10" value="50" /></div></div>
+        <div class="field"><label>Receiver Account</label><div class="input-box"><input id="wit-acc" type="text" placeholder="09XXXXXXXX / CBE 1000..." /></div></div>
+        <button class="btn-submit warn" onclick="submitWithdrawRequest()">Send Withdraw Request</button>
+      </div>
+    </section>
+
+    <section id="view-other" class="section hidden" style="background:#fff">
+      <button class="bar-purple" onclick="go('promo')">ጥቅል</button>
+      <button class="bar-gray" onclick="toast('APK በመውረድ ላይ...')">⬇ Get Mobile App</button>
+      <div id="other-grid" class="grid" style="padding:0 0 14px"></div>
+      <div class="menu-row" onclick="openHistory()">💎 <span>Requests</span></div>
+      <div class="menu-row" onclick="toast('Support: @hagerebet_support')">💬 <span>Support</span></div>
+    </section>
+
+    <section id="view-register" class="auth-wrap hidden">
+      <h1 class="auth-title">Create Account</h1>
+      <div class="auth-note">የይለፍ ቃልዎን በጥንቃቄ ይያዙ፤ Password Reset / Forgot አይቻልም። አንድ ቁጥር አንድ ጊዜ ብቻ ይመዘገባል።</div>
+      <form onsubmit="registerUser(event)">
+        <div class="field"><label>Phone *</label><div class="input-box"><span>+251</span><input id="reg-phone" type="tel" required placeholder="9XXXXXXXX" /></div></div>
+        <div class="field"><label>Password *</label><div class="input-box"><input id="reg-pass" type="password" required minlength="4" /><button type="button" class="eye-btn" onclick="toggleEye('reg-pass')">👁</button></div></div>
+        <div class="field"><label>Confirm *</label><div class="input-box"><input id="reg-pass2" type="password" required minlength="4" /><button type="button" class="eye-btn" onclick="toggleEye('reg-pass2')">👁</button></div></div>
+        <button class="btn-submit ready" type="submit">Register</button>
       </form>
-      <form id="registerForm" style="display:none">
-        <div class="field"><label>Full Name</label><input id="regName" required></div>
-        <div class="field"><label>Phone</label><input id="regPhone" type="tel" required></div>
-        <div class="field"><label>Password</label><input id="regPass" type="password" minlength="6" required></div>
-        <button class="submit">Create Account</button>
+      <div class="auth-link">Have an account? <button onclick="go('login')">Login</button></div>
+      <div class="auth-link"><button onclick="go('home')">← Back</button></div>
+    </section>
+
+    <section id="view-login" class="auth-wrap hidden">
+      <h1 class="auth-title">Login</h1>
+      <div class="auth-note">የተመዘገበ ስልክ ቁጥር እና ትክክለኛ Password ያስገቡ። ከረሱ በውስጥ መስመር ያነጋግሩ።</div>
+      <form onsubmit="loginUser(event)">
+        <div class="field"><label>Phone *</label><div class="input-box"><span>+251</span><input id="login-phone" type="tel" required /></div></div>
+        <div class="field"><label>Password *</label><div class="input-box"><input id="login-pass" type="password" required /><button type="button" class="eye-btn" onclick="toggleEye('login-pass')">👁</button></div></div>
+        <button class="btn-submit ready" type="submit">Login</button>
       </form>
-      <div class="status" id="authStatus"></div>
+      <div class="auth-link">No Account? <button onclick="go('register')">Create Account</button></div>
+      <div class="auth-link"><button onclick="go('home')">← Back</button></div>
+    </section>
+
+    <nav id="bottom-nav" class="bottom-nav">
+      <button class="nav-btn" id="nav-promo" onclick="go('promo')"><span>🎁</span><span>Promotion</span></button>
+      <button class="nav-btn" onclick="openSearch()"><span>🔍</span><span>Search</span></button>
+      <button class="home-btn" onclick="go('home')">🏠</button>
+      <button class="nav-btn" id="nav-wallet" onclick="openWalletTab('deposit')"><span>💳</span><span>Wallet</span></button>
+      <button class="nav-btn" id="nav-other" onclick="go('other')"><span>👤</span><span>Profile</span></button>
+    </nav>
+
+    <div id="hero-modal" class="modal"><div class="modal-box"><div class="modal-head"><span id="hero-modal-title">Details</span><button class="modal-close" onclick="closeModal('hero-modal')">✕</button></div><img id="hero-modal-img" class="ss-preview" style="margin-top:0;margin-bottom:10px" src="./11671.jpg" alt="Hero" /><div id="hero-modal-body" style="font-size:13px;white-space:pre-line;margin-bottom:12px"></div><button class="btn-submit ready" onclick="closeModal('hero-modal');openWalletTab('deposit')">Deposit Now</button></div></div>
+
+    <div id="game-modal" class="modal"><div class="modal-box"><div class="modal-head"><span id="game-title">Game</span><button class="modal-close" onclick="closeGameModal()">✕</button></div>
+      <div id="aviator-stage" class="game-stage hidden"><div class="radar"><div id="av-plane" class="radar-plane"><img id="av-plane-img" src="./11671.jpg" alt="Aviator" /></div><div id="av-mult" class="radar-mult">1.00x</div></div><div class="bet-row"><input id="av-stake" type="number" min="1" value="10" /><button id="av-bet-btn" class="btn-login" onclick="startAviatorBet()">Bet</button><button id="av-cash-btn" class="btn-dep" onclick="cashOutAviator()" disabled>Cash Out</button></div><div id="av-status" style="font-size:12px;color:#9ca3af;text-align:center">Cash out before crash.</div></div>
+      <div id="slots-stage" class="game-stage hidden"><div class="slot-reels"><div class="reel"><img id="reel-1" src="./11675.png" alt="1" /></div><div class="reel"><img id="reel-2" src="./11676.webp" alt="2" /></div><div class="reel"><img id="reel-3" src="./11673.webp" alt="3" /></div></div><div class="bet-row"><input id="sl-stake" type="number" min="1" value="10" /><button class="btn-login" onclick="spinSlotGame()">Spin</button></div><div id="sl-status" style="font-size:12px;color:#9ca3af;text-align:center">Match 3 banners.</div></div>
+    </div></div>
+
+    <div id="search-modal" class="modal"><div class="modal-box"><div class="modal-head"><span>Search</span><button class="modal-close" onclick="closeModal('search-modal')">✕</button></div><input id="search-inp" class="search-inp" oninput="renderSearch(this.value)" placeholder="Game name..." /><div id="search-grid" class="grid" style="padding:0;max-height:280px;overflow:auto"></div></div></div>
+    <div id="history-modal" class="modal"><div class="modal-box"><div class="modal-head"><span>Requests</span><button class="modal-close" onclick="closeModal('history-modal')">✕</button></div><div id="history-list" style="font-size:12px;max-height:320px;overflow:auto"></div></div></div>
+    <div id="admin-auth-modal" class="modal"><div class="modal-box"><div class="modal-head"><span>Admin PIN</span><button class="modal-close" onclick="closeModal('admin-auth-modal')">✕</button></div><form onsubmit="unlockAdmin(event)"><div class="field"><label>PIN</label><div class="input-box"><input id="admin-pin" type="password" required /></div></div><button class="btn-submit ready" type="submit">Unlock</button></form></div></div>
+
+    <div id="admin-modal" class="modal">
+      <div class="modal-box">
+        <div class="modal-head"><span>Admin Panel</span><button class="modal-close" onclick="closeModal('admin-modal')">✕</button></div>
+        <div class="tabs">
+          <button class="tab-btn active" id="tab-dep" onclick="switchAdminTab('dep')">Deposit</button>
+          <button class="tab-btn" id="tab-wit" onclick="switchAdminTab('wit')">Withdraw</button>
+          <button class="tab-btn" id="tab-hero" onclick="switchAdminTab('hero')">Banner</button>
+          <button class="tab-btn" id="tab-promo" onclick="switchAdminTab('promo')">Promos</button>
+          <button class="tab-btn" id="tab-banners" onclick="switchAdminTab('banners')">Games</button>
+          <button class="tab-btn" id="tab-acc" onclick="switchAdminTab('acc')">Accounts</button>
+          <button class="tab-btn" id="tab-sync" onclick="switchAdminTab('sync')">Sync</button>
+        </div>
+
+        <div id="panel-dep"></div>
+        <div id="panel-wit" class="hidden"></div>
+
+        <div id="panel-hero" class="hidden">
+          <div class="field"><label>Title</label><div class="input-box"><input id="adm-hero-title" type="text" /></div></div>
+          <div class="field"><label>Number</label><div class="input-box"><input id="adm-hero-num" type="text" /></div></div>
+          <div class="field"><label>Label</label><div class="input-box"><input id="adm-hero-lbl" type="text" /></div></div>
+          <div class="field"><label>Button</label><div class="input-box"><input id="adm-hero-cta" type="text" /></div></div>
+          <div class="field"><label>Tag</label><div class="input-box"><input id="adm-hero-tag" type="text" /></div></div>
+          <div class="field"><label>Banner Photo URL</label><div class="input-box"><input id="adm-hero-url" type="url" placeholder="https://..." /></div></div>
+          <div class="field"><label>Or Upload Banner</label><input id="adm-hero-file" class="file-inp" type="file" accept="image/*" onchange="handleHeroFile(event)" /></div>
+          <img id="adm-hero-preview" class="ss-preview hidden" alt="Hero" />
+          <div class="field" style="margin-top:8px"><label>Details</label><div class="input-box"><textarea id="adm-hero-details" rows="3"></textarea></div></div>
+          <button class="btn-submit ready" onclick="saveHeroBanner()">Save & Publish Banner</button>
+        </div>
+
+        <div id="panel-promo" class="hidden">
+          <div class="field"><label>Promo Title</label><div class="input-box"><input id="new-promo-title" type="text" placeholder="100% Deposit Bonus" /></div></div>
+          <div class="field"><label>Description</label><div class="input-box"><textarea id="new-promo-desc" rows="2" placeholder="ዝርዝር መግለጫ..."></textarea></div></div>
+          <div class="field"><label>Photo URL</label><div class="input-box"><input id="new-promo-url" type="url" placeholder="https://..." /></div></div>
+          <div class="field"><label>Or Upload Photo</label><input id="new-promo-file" class="file-inp" type="file" accept="image/*" onchange="handlePromoFile(event)" /></div>
+          <img id="new-promo-preview" class="ss-preview hidden" alt="Promo" />
+          <button class="btn-submit ready" style="margin-top:8px" onclick="addPromo()">+ Add & Publish Promotion</button>
+          <div id="admin-promo-list" style="margin-top:12px"></div>
+        </div>
+
+        <div id="panel-banners" class="hidden">
+          <div class="field"><label>Game</label><div class="input-box"><select id="edit-banner-game" onchange="syncBannerEditor()"></select></div></div>
+          <div class="field"><label>Game Photo URL</label><div class="input-box"><input id="edit-banner-url" type="url" /></div></div>
+          <div class="field"><label>Or Upload Game Photo</label><input id="edit-banner-file" class="file-inp" type="file" accept="image/*" onchange="handleBannerFile(event,'edit')" /></div>
+          <img id="edit-banner-preview" class="ss-preview hidden" alt="Preview" />
+          <button class="btn-submit ready" style="margin-top:8px" onclick="saveEditedBanner()">Update & Publish Game Photo</button>
+          <div id="banners-list" style="margin-top:12px"></div>
+          <hr style="border-color:#2d333b;margin:12px 0" />
+          <div class="field"><label>New Game</label><div class="input-box"><input id="new-game-name" type="text" /></div></div>
+          <div class="field"><label>Category</label><div class="input-box"><select id="new-game-cat"><option value="bigfive">Big Five</option><option value="slots">Slots</option><option value="winners">Winners</option></select></div></div>
+          <div class="field"><label>Badge</label><div class="input-box"><input id="new-game-badge" type="text" /></div></div>
+          <div class="field"><label>Banner URL</label><div class="input-box"><input id="new-game-banner-url" type="url" /></div></div>
+          <button class="btn-submit ready" onclick="addNewGame()">Add & Publish Game</button>
+        </div>
+
+        <div id="panel-acc" class="hidden">
+          <div class="field"><label>Method (Telebirr / CBE / Abyssinia / etc.)</label><div class="input-box"><input id="adm-acc-method" type="text" placeholder="CBE" /></div></div>
+          <div class="field"><label>Account / Phone Number</label><div class="input-box"><input id="adm-acc-number" type="text" placeholder="1000xxxxxxxxx" /></div></div>
+          <div class="field"><label>Account Holder</label><div class="input-box"><input id="adm-acc-holder" type="text" placeholder="Hagere Bet Official" /></div></div>
+          <div class="field"><label>Default Stake (ETB)</label><div class="input-box"><input id="adm-stake" type="number" min="1" value="10" /></div></div>
+          <button class="btn-submit ready" style="margin-bottom:10px" onclick="addOrUpdateAccount()">+ Add / Save Deposit Account</button>
+          <div id="admin-acc-list"></div>
+        </div>
+
+        <div id="panel-sync" class="hidden">
+          <div style="font-size:12px;color:#9ca3af;margin-bottom:10px">Worker URL ተያይዟል። Admin Secret ካለህ አስገባ እና Save & Publish አድርግ።</div>
+          <div class="field"><label>Worker URL</label><div class="input-box"><input id="sync-worker-url" type="url" placeholder="https://....workers.dev" /></div></div>
+          <div class="field"><label>Admin Secret (ካለ)</label><div class="input-box"><input id="sync-admin-secret" type="password" placeholder="optional" /></div></div>
+          <button class="btn-submit ready" style="margin-bottom:8px" onclick="saveAndPublishWorker()">Save & Publish</button>
+          <button class="btn-reg" style="width:100%;padding:10px" onclick="pullFromWorker(true)">Pull Latest</button>
+        </div>
+      </div>
     </div>
   </div>
-
-  <div class="modal" id="gameModal">
-    <div class="panel">
-      <div class="row"><h3 id="gameTitle">Demo</h3><button class="circle" data-close="gameModal">✕</button></div>
-      <div class="box" style="text-align:center"><strong id="multiplier" style="font-size:34px;color:var(--gold)">1.00x</strong></div>
-      <button class="submit" id="runRound">Run Demo Round</button>
-      <div class="status" id="gameStatus">Demo mode only — no real balance is deducted.</div>
-    </div>
-  </div>
-
-  <div class="modal" id="depositModal">
-    <div class="panel">
-      <div class="row"><h3>Deposit</h3><button class="circle" data-close="depositModal">✕</button></div>
-      <div class="box"><strong>TeleBirr</strong><br>0967339098 — Natnael</div>
-      <form id="depositForm">
-        <div class="field"><label>Amount (ETB)</label><input id="depositAmount" type="number" min="50" max="20000" value="50" required></div>
-        <div class="field"><label>Transaction ID</label><input id="depositTx" required></div>
-        <button class="submit">Submit Deposit</button>
-      </form>
-      <div class="status" id="depositStatus"></div>
-    </div>
-  </div>
-
-  <div class="modal" id="profileModal">
-    <div class="panel">
-      <div class="row"><h3>Profile</h3><button class="circle" data-close="profileModal">✕</button></div>
-      <div class="box" id="profileDetails"></div>
-      <button class="pill" id="logout">Logout</button>
-    </div>
-  </div>
-
-  <nav>
-    <button class="active" data-nav="home"><span>⌂</span>Home</button>
-    <button data-nav="games"><span>◆</span>Games</button>
-    <button data-nav="profile"><span>♙</span>Profile</button>
-    <button data-nav="history"><span>▤</span>Histories</button>
-    <button data-nav="affiliate"><span>◎</span>Affiliate</button>
-  </nav>
 
   <script>
-    const KEY = 'hagere_bet_demo';
-    let state = JSON.parse(localStorage.getItem(KEY) || '{"users":{},"currentUser":null,"deposits":[]}');
-    const games = [
-      ['Aviator','Demo Crash','alt1'], ['Chicken Road','Demo Crash',''],
-      ['Jet X','Demo Crash','alt2'], ['Fast Keno','Demo Instant','alt3']
+    const DEFAULT_WORKER_URL = 'https://hagere-bet.h59257290.workers.dev';
+    const DEFAULT_ADMIN_SECRET = '';
+    const DB_KEY = 'hagerebet_db_v1';
+    const ADMIN_PIN = '200210';
+
+    const DEFAULT_GAMES = [
+      { name:'Aviator', bg:'linear-gradient(135deg,#18181b,#450a0a,#dc2626)', badge:'HOT', bbg:'#dc2626', cat:'bigfive', banner:'./11671.jpg' },
+      { name:'FAST KENO X', bg:'linear-gradient(135deg,#062822,#0f766e,#14b8a6)', badge:'FAIRNESS', bbg:'#0d9488', cat:'winners', banner:'./11670.webp' },
+      { name:'JetX', bg:'linear-gradient(135deg,#09090b,#3f3f46,#eab308)', badge:'1,000,000X', bbg:'#ca8a04', cat:'bigfive', banner:'./11672.jpg' },
+      { name:'CHICKEN ROAD 2', bg:'linear-gradient(135deg,#431407,#c2410c,#f59e0b)', badge:'NEW', bbg:'#ea580c', cat:'bigfive', banner:'./11673.webp' },
+      { name:'Comet Crash', bg:'linear-gradient(135deg,#090d16,#1e293b,#f97316)', badge:'CRASH', bbg:'#ea580c', cat:'bigfive', banner:'./11674.png' },
+      { name:'16 COINS', bg:'linear-gradient(135deg,#14532d,#65a30d,#facc15)', badge:'JACKPOT', bbg:'#16a34a', cat:'slots', banner:'./11675.png' },
+      { name:'HIT SLOT', bg:'linear-gradient(135deg,#450a0a,#b91c1c,#f59e0b)', badge:'777', bbg:'#dc2626', cat:'slots', banner:'./11676.webp' }
     ];
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    function save(){ localStorage.setItem(KEY, JSON.stringify(state)); renderAuth(); }
-    function user(){ return state.currentUser ? state.users[state.currentUser] : null; }
-    function open(id){ document.getElementById(id).classList.add('open'); }
-    function close(id){ document.getElementById(id).classList.remove('open'); }
-    function renderGames(){
-      document.getElementById('games').innerHTML = games.map((g,i) =>
-        `<article class="game" data-game="${i}"><div class="thumb ${g[2]}"><strong>${g[0]}</strong></div><div class="game-info"><b>${g[0]}</b><small>${g[1]}</small></div></article>`
-      ).join('');
+    const DEFAULT_HERO = { title:'Deposit 50 birr', num:'10', lbl:'free bets', cta:'Deposit now', tag:'hagerebet.com | 21+', banner:'./11671.jpg', details:'ቢያንስ 50 ብር Deposit በማድረግ 10 Free Bets ያግኙ።' };
+    const DEFAULT_PROMOS = [
+      { id:'PR_1', title:'FREE SPINS', desc:'First deposit bonus details.', banner:'./11671.jpg' }
+    ];
+    const DEFAULT_ACCOUNTS = [
+      { id:'ACC_1', method:'Telebirr', number:'09XXXXXXXX', holder:'Hagere Bet Official' },
+      { id:'ACC_2', method:'CBE (ንግድ ባንክ)', number:'1000XXXXXXXXX', holder:'Hagere Bet Official' }
+    ];
+
+    let logoTaps=0, logoTimer=null, pendingScreenshotData='', editBannerData='', heroUploadData='', promoUploadData='';
+    let activeGameName='Aviator', avTimer=null, avMult=1.0, avStake=0, avRunning=false;
+
+    function nowStamp(){ const d=new Date(); return d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+    function round2(n){ return Math.round((Number(n)+Number.EPSILON)*100)/100; }
+    function normPhone(raw){
+      let p=String(raw||'').replace(/\D/g,'');
+      if(p.startsWith('251')) p=p.slice(3);
+      if(p.startsWith('0')) p=p.slice(1);
+      return p;
     }
-    function renderAuth(){
-      const u=user();
-      document.getElementById('guest').style.display=u?'none':'flex';
-      document.getElementById('account').style.display=u?'flex':'none';
-      if(u){
-        document.getElementById('balance').textContent=Number(u.balance||0).toFixed(2)+' ETB';
-        document.getElementById('profileDetails').innerHTML=`<strong>Name:</strong> ${esc(u.name)}<br><strong>Phone:</strong> ${esc(u.phone)}<br><strong>Balance:</strong> ${Number(u.balance||0).toFixed(2)} ETB`;
+
+    function loadDB(){
+      try{
+        const d=JSON.parse(localStorage.getItem(DB_KEY));
+        const base={
+          users:{}, session:null,
+          games:DEFAULT_GAMES.slice(),
+          hero:Object.assign({},DEFAULT_HERO),
+          promos:DEFAULT_PROMOS.slice(),
+          accounts:DEFAULT_ACCOUNTS.slice(),
+          selectedAccountId:'ACC_1',
+          stake:10,
+          depositRequests:[], withdrawRequests:[],
+          workerSync:{url:DEFAULT_WORKER_URL,secret:DEFAULT_ADMIN_SECRET}
+        };
+        const out=Object.assign(base,d||{});
+        if(!Array.isArray(out.accounts)||!out.accounts.length) out.accounts=DEFAULT_ACCOUNTS.slice();
+        if(!Array.isArray(out.promos)) out.promos=DEFAULT_PROMOS.slice();
+        if(!out.workerSync || !out.workerSync.url) out.workerSync={url:DEFAULT_WORKER_URL,secret:(out.workerSync&&out.workerSync.secret)||DEFAULT_ADMIN_SECRET};
+        return out;
+      }catch{
+        return {
+          users:{}, session:null, games:DEFAULT_GAMES.slice(), hero:Object.assign({},DEFAULT_HERO),
+          promos:DEFAULT_PROMOS.slice(), accounts:DEFAULT_ACCOUNTS.slice(), selectedAccountId:'ACC_1',
+          stake:10, depositRequests:[], withdrawRequests:[],
+          workerSync:{url:DEFAULT_WORKER_URL,secret:DEFAULT_ADMIN_SECRET}
+        };
       }
     }
-    function switchAuth(mode){
-      const reg=mode==='register';
-      document.getElementById('authTitle').textContent=reg?'Register':'Login';
-      document.getElementById('loginTab').classList.toggle('active',!reg);
-      document.getElementById('registerTab').classList.toggle('active',reg);
-      document.getElementById('loginForm').style.display=reg?'none':'block';
-      document.getElementById('registerForm').style.display=reg?'block':'none';
-      open('authModal');
+    function saveDB(db){ localStorage.setItem(DB_KEY,JSON.stringify(db)); }
+    function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.style.display='block'; clearTimeout(window._t); window._t=setTimeout(()=>el.style.display='none',2600); }
+
+    function getWorkerUrl(db){ return ((db.workerSync && db.workerSync.url) || DEFAULT_WORKER_URL || '').trim(); }
+    function getWorkerSecret(db){ return ((db.workerSync && db.workerSync.secret) || DEFAULT_ADMIN_SECRET || '').trim(); }
+    function getActiveAccount(db){ return db.accounts.find(a=>a.id===db.selectedAccountId) || db.accounts[0] || DEFAULT_ACCOUNTS[0]; }
+
+    async function pullFromWorker(notify=false){
+      const db=loadDB(); const url=getWorkerUrl(db); if(!url) return;
+      try{
+        const res=await fetch(url,{cache:'no-store'}); if(!res.ok) throw new Error();
+        const raw=await res.json(); const rec=raw.record||raw;
+        if(rec.hero) db.hero=Object.assign({},DEFAULT_HERO,rec.hero);
+        if(Array.isArray(rec.games)&&rec.games.length) db.games=rec.games;
+        if(Array.isArray(rec.promos)) db.promos=rec.promos;
+        if(Array.isArray(rec.accounts)&&rec.accounts.length) db.accounts=rec.accounts;
+        if(rec.selectedAccountId) db.selectedAccountId=rec.selectedAccountId;
+        if(rec.stake) db.stake=rec.stake;
+        saveDB(db); syncPublicUI(); if(notify) toast('ታድሷል');
+      }catch{ if(notify) toast('Pull አልተሳካም'); }
     }
-    document.getElementById('loginTab').onclick=()=>switchAuth('login');
-    document.getElementById('registerTab').onclick=()=>switchAuth('register');
-    document.getElementById('registerForm').onsubmit=e=>{
+
+    async function publishToWorker(db, showSuccessToast=true){
+      const url=getWorkerUrl(db);
+      if(!url) return showSuccessToast && toast('በአካባቢ ተቀምጧል');
+      try{
+        const payload={hero:db.hero,games:db.games,promos:db.promos,accounts:db.accounts,selectedAccountId:db.selectedAccountId,stake:db.stake};
+        const headers={'Content-Type':'application/json'};
+        const secret=getWorkerSecret(db);
+        if(secret) headers['Authorization']='Bearer '+secret;
+        const res=await fetch(url,{method:'POST',headers,body:JSON.stringify(payload)});
+        if(!res.ok) throw new Error();
+        if(showSuccessToast) toast('ለሁሉም ተሰራጭቷል!');
+      }catch{ toast('Publish አልተሳካም (Worker Secret/CORS ያረጋግጡ)'); }
+    }
+
+    async function saveAndPublishWorker(){
+      const db=loadDB();
+      const url=(document.getElementById('sync-worker-url').value||DEFAULT_WORKER_URL).trim();
+      const secret=(document.getElementById('sync-admin-secret').value||'').trim();
+      db.workerSync={url,secret}; saveDB(db);
+      await publishToWorker(db,true);
+    }
+
+    function openHeroDetails(){ const h=loadDB().hero||DEFAULT_HERO; document.getElementById('hero-modal-title').textContent=h.title||'Details'; document.getElementById('hero-modal-img').src=h.banner||'./11671.jpg'; document.getElementById('hero-modal-body').textContent=h.details||''; document.getElementById('hero-modal').classList.add('open'); }
+    function handleHeroFile(e){ const f=e.target.files&&e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ heroUploadData=String(r.result||''); document.getElementById('adm-hero-url').value=''; const img=document.getElementById('adm-hero-preview'); img.src=heroUploadData; img.classList.remove('hidden'); }; r.readAsDataURL(f); }
+    async function saveHeroBanner(){ const db=loadDB(); const url=(document.getElementById('adm-hero-url').value||'').trim(); db.hero={ title:(document.getElementById('adm-hero-title').value||'Deposit 50 birr').trim(), num:(document.getElementById('adm-hero-num').value||'10').trim(), lbl:(document.getElementById('adm-hero-lbl').value||'free bets').trim(), cta:(document.getElementById('adm-hero-cta').value||'Deposit now').trim(), tag:(document.getElementById('adm-hero-tag').value||'hagerebet.com | 21+').trim(), banner:url||heroUploadData||(db.hero&&db.hero.banner)||'./11671.jpg', details:(document.getElementById('adm-hero-details').value||'').trim() }; saveDB(db); syncPublicUI(); await publishToWorker(db,true); }
+
+    function handlePromoFile(e){ const f=e.target.files&&e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ promoUploadData=String(r.result||''); document.getElementById('new-promo-url').value=''; const img=document.getElementById('new-promo-preview'); img.src=promoUploadData; img.classList.remove('hidden'); }; r.readAsDataURL(f); }
+    async function addPromo(){
+      const title=(document.getElementById('new-promo-title').value||'').trim();
+      const desc=(document.getElementById('new-promo-desc').value||'').trim();
+      const url=(document.getElementById('new-promo-url').value||'').trim();
+      if(!title) return toast('የፕሮሞሽን ስም ያስገቡ');
+      const db=loadDB();
+      db.promos.unshift({ id:'PR_'+Date.now(), title, desc, banner:url||promoUploadData||'./11671.jpg' });
+      saveDB(db); promoUploadData=''; document.getElementById('new-promo-title').value=''; document.getElementById('new-promo-desc').value=''; document.getElementById('new-promo-url').value=''; document.getElementById('new-promo-file').value=''; document.getElementById('new-promo-preview').classList.add('hidden');
+      syncPublicUI(); renderAdminPanels(); await publishToWorker(db,true);
+    }
+    async function deletePromo(id){ const db=loadDB(); db.promos=db.promos.filter(p=>p.id!==id); saveDB(db); syncPublicUI(); renderAdminPanels(); await publishToWorker(db,true); }
+
+    async function addOrUpdateAccount(){
+      const method=(document.getElementById('adm-acc-method').value||'').trim();
+      const number=(document.getElementById('adm-acc-number').value||'').trim();
+      const holder=(document.getElementById('adm-acc-holder').value||'Hagere Bet Official').trim();
+      const stake=Math.max(1,Number(document.getElementById('adm-stake').value)||10);
+      if(!method||!number) return toast('Method እና Account ያስገቡ');
+      const db=loadDB();
+      const existing=db.accounts.find(a=>a.method.toLowerCase()===method.toLowerCase());
+      if(existing){ existing.number=number; existing.holder=holder; db.selectedAccountId=existing.id; }
+      else{ const id='ACC_'+Date.now(); db.accounts.push({id,method,number,holder}); db.selectedAccountId=id; }
+      db.stake=stake;
+      saveDB(db); syncPublicUI(); renderAdminPanels(); await publishToWorker(db,true);
+    }
+    async function deleteAccount(id){
+      const db=loadDB(); if(db.accounts.length<=1) return toast('ቢያንስ አንድ አካውንት ያስፈልጋል');
+      db.accounts=db.accounts.filter(a=>a.id!==id);
+      if(db.selectedAccountId===id) db.selectedAccountId=db.accounts[0].id;
+      saveDB(db); syncPublicUI(); renderAdminPanels(); await publishToWorker(db,true);
+    }
+    function selectWalletAccount(id){ const db=loadDB(); db.selectedAccountId=id; saveDB(db); syncPublicUI(); }
+
+    function copyPublicAccount(){ const val=getActiveAccount(loadDB()).number; if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(val).then(()=>toast('ተቀድቷል')).catch(()=>fallbackCopy(val)); else fallbackCopy(val); }
+    function fallbackCopy(val){ const ta=document.createElement('textarea'); ta.value=val; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');toast('ተቀድቷል');}catch{toast(val);} document.body.removeChild(ta); }
+    function handleScreenshotPick(e){ const f=e.target.files&&e.target.files[0]; if(!f){pendingScreenshotData='';return;} const r=new FileReader(); r.onload=()=>{ pendingScreenshotData=String(r.result||''); const img=document.getElementById('dep-ss-preview'); img.src=pendingScreenshotData; img.classList.remove('hidden'); }; r.readAsDataURL(f); }
+    function handleBannerFile(e,mode){ const f=e.target.files&&e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ const d=String(r.result||''); if(mode==='edit'){editBannerData=d;document.getElementById('edit-banner-url').value='';const img=document.getElementById('edit-banner-preview');img.src=d;img.classList.remove('hidden');} }; r.readAsDataURL(f); }
+
+    function openGameStage(name){ activeGameName=name; const db=loadDB(); const stake=round2(db.stake||10); const game=db.games.find(g=>g.name===name); document.getElementById('game-title').textContent=name; const isAviator=/aviator|jetx|comet/i.test(name); document.getElementById('aviator-stage').classList.toggle('hidden',!isAviator); document.getElementById('slots-stage').classList.toggle('hidden',isAviator); if(isAviator){ clearInterval(avTimer);avRunning=false;avMult=1.0; document.getElementById('av-plane-img').src=(game&&game.banner)||'./11671.jpg'; document.getElementById('av-stake').value=stake; document.getElementById('av-mult').textContent='1.00x'; document.getElementById('av-mult').classList.remove('cashed'); document.getElementById('av-plane').style.transform='translate(0,0)'; document.getElementById('av-bet-btn').disabled=false; document.getElementById('av-cash-btn').disabled=true; }else document.getElementById('sl-stake').value=stake; document.getElementById('game-modal').classList.add('open'); }
+    function closeGameModal(){ clearInterval(avTimer); avRunning=false; closeModal('game-modal'); }
+    function startAviatorBet(){ if(avRunning)return; const db=loadDB(); const user=db.session?db.users[db.session]:null; const stake=round2(document.getElementById('av-stake').value); if(stake<=0)return toast('Stake ያስገቡ'); if(user){if(round2(user.balance)<stake){toast('ቀሪ ሂሳብ በቂ አይደለም');return openWalletTab('deposit');}user.balance=round2(user.balance-stake);saveDB(db);syncPublicUI();} avStake=stake;avMult=1.0;avRunning=true; const crashAt=round2(1.15+Math.random()*4.5); document.getElementById('av-bet-btn').disabled=true; document.getElementById('av-cash-btn').disabled=false; document.getElementById('av-mult').classList.remove('cashed'); avTimer=setInterval(()=>{ avMult=round2(avMult+0.04); document.getElementById('av-mult').textContent=avMult.toFixed(2)+'x'; document.getElementById('av-plane').style.transform=`translate(${Math.min(180,(avMult-1)*42)}px,${-Math.min(85,(avMult-1)*20)}px)`; if(avMult>=crashAt){clearInterval(avTimer);avRunning=false;document.getElementById('av-bet-btn').disabled=false;document.getElementById('av-cash-btn').disabled=true;document.getElementById('av-status').textContent=`Flew away at ${crashAt.toFixed(2)}x`;} },90); }
+    function cashOutAviator(){ if(!avRunning)return; clearInterval(avTimer);avRunning=false; const payout=round2(avStake*avMult); const db=loadDB(); if(db.session&&db.users[db.session]){db.users[db.session].balance=round2(db.users[db.session].balance+payout);saveDB(db);syncPublicUI();} document.getElementById('av-mult').classList.add('cashed'); document.getElementById('av-bet-btn').disabled=false; document.getElementById('av-cash-btn').disabled=true; document.getElementById('av-status').textContent=`Cashed out +${payout.toFixed(2)} ETB`; }
+    function spinSlotGame(){ const db=loadDB(); const user=db.session?db.users[db.session]:null; const stake=round2(document.getElementById('sl-stake').value); if(stake<=0)return toast('Stake ያስገቡ'); if(user){if(round2(user.balance)<stake){toast('ቀሪ ሂሳብ በቂ አይደለም');return openWalletTab('deposit');}user.balance=round2(user.balance-stake);} const imgs=['./11675.png','./11676.webp','./11673.webp','./11670.webp']; const r1=imgs[Math.floor(Math.random()*imgs.length)],r2=imgs[Math.floor(Math.random()*imgs.length)],r3=imgs[Math.floor(Math.random()*imgs.length)]; document.getElementById('reel-1').src=r1;document.getElementById('reel-2').src=r2;document.getElementById('reel-3').src=r3; const mult=(r1===r2&&r2===r3)?4.0:((r1===r2||r2===r3||r1===r3)?1.2:0); const payout=round2(stake*mult); if(user&&payout>0)user.balance=round2(user.balance+payout); saveDB(db);syncPublicUI(); document.getElementById('sl-status').textContent=payout>0?`Win +${payout.toFixed(2)} ETB`:'No match'; }
+
+    function handleLogoTap(){ logoTaps+=1;clearTimeout(logoTimer);logoTimer=setTimeout(()=>{logoTaps=0;},1600);if(logoTaps>=5){logoTaps=0;document.getElementById('admin-pin').value='';document.getElementById('admin-auth-modal').classList.add('open');}else go('home'); }
+    function unlockAdmin(e){ e.preventDefault();if(document.getElementById('admin-pin').value.trim()!==ADMIN_PIN)return toast('PIN ስህተት ነው');closeModal('admin-auth-modal');switchAdminTab('dep');renderAdminPanels();document.getElementById('admin-modal').classList.add('open'); }
+    function switchAdminTab(tab){ ['dep','wit','hero','promo','banners','acc','sync'].forEach(t=>{document.getElementById('tab-'+t).classList.toggle('active',t===tab);document.getElementById('panel-'+t).classList.toggle('hidden',t!==tab);});renderAdminPanels(); }
+    function syncBannerEditor(){ const db=loadDB();const idx=Number(document.getElementById('edit-banner-game').value)||0;const g=db.games[idx];if(!g)return;editBannerData=g.banner||'';document.getElementById('edit-banner-url').value=editBannerData.startsWith('data:')?'':editBannerData;const img=document.getElementById('edit-banner-preview');if(editBannerData){img.src=editBannerData;img.classList.remove('hidden');}else img.classList.add('hidden'); }
+    async function saveEditedBanner(){ const db=loadDB();const idx=Number(document.getElementById('edit-banner-game').value)||0;const finalBanner=(document.getElementById('edit-banner-url').value||'').trim()||editBannerData;if(!finalBanner||!db.games[idx])return toast('ባነር ያስገቡ');db.games[idx].banner=finalBanner;saveDB(db);syncPublicUI();renderAdminPanels();await publishToWorker(db,true); }
+    function quickSelectGameBanner(idx){ document.getElementById('edit-banner-game').value=String(idx);syncBannerEditor(); }
+
+    function renderAdminPanels(){
+      const db=loadDB();
+      const renderReqList=(list,kind)=>!list.length?'<div style="color:#9ca3af;font-size:12px">No requests</div>':list.map(r=>{ const stClass=r.status==='APPROVED'?'st-approved':(r.status==='REJECTED'?'st-rejected':'st-pending'); const ssHtml=r.screenshot?`<img class="ss-preview" src="${r.screenshot}" alt="SS"/>`:''; const btns=r.status==='PENDING'?`<div class="req-actions"><button class="btn-acc" onclick="decideRequest('${kind}','${r.id}','APPROVED')">Accept</button><button class="btn-rej" onclick="decideRequest('${kind}','${r.id}','REJECTED')">Reject</button></div>`:''; return `<div class="req-card"><div class="req-top"><span>+251${r.phone} · ${Number(r.amount).toFixed(2)} ETB</span><span class="${stClass}">${r.status}</span></div><div class="req-meta">${r.detail} · ${r.createdAt}</div>${ssHtml}${btns}</div>`; }).join('');
+      document.getElementById('panel-dep').innerHTML=renderReqList(db.depositRequests,'deposit');
+      document.getElementById('panel-wit').innerHTML=renderReqList(db.withdrawRequests,'withdraw');
+
+      const h=db.hero||DEFAULT_HERO;heroUploadData='';
+      document.getElementById('adm-hero-title').value=h.title||'';document.getElementById('adm-hero-num').value=h.num||'';document.getElementById('adm-hero-lbl').value=h.lbl||'';document.getElementById('adm-hero-cta').value=h.cta||'';document.getElementById('adm-hero-tag').value=h.tag||'';document.getElementById('adm-hero-url').value=(h.banner&&!h.banner.startsWith('data:'))?h.banner:'';document.getElementById('adm-hero-details').value=h.details||'';
+      const hp=document.getElementById('adm-hero-preview');if(h.banner){hp.src=h.banner;hp.classList.remove('hidden');}else hp.classList.add('hidden');
+
+      document.getElementById('admin-promo-list').innerHTML=db.promos.map(p=>`<div class="banner-row"><img class="banner-thumb" src="${p.banner||''}" alt="${p.title}"/><div class="banner-meta"><b>${p.title}</b><small>${p.desc||''}</small></div><button class="btn-danger" onclick="deletePromo('${p.id}')">Delete</button></div>`).join('');
+
+      const sel=document.getElementById('edit-banner-game');const prevIdx=sel.value||'0';sel.innerHTML=db.games.map((g,i)=>`<option value="${i}">${g.name}</option>`).join('');sel.value=db.games[Number(prevIdx)]?prevIdx:'0';syncBannerEditor();
+      document.getElementById('banners-list').innerHTML=db.games.map((g,i)=>`<div class="banner-row" onclick="quickSelectGameBanner(${i})" style="cursor:pointer"><img class="banner-thumb" src="${g.banner||''}" alt="${g.name}"/><div class="banner-meta"><b>${g.name}</b><small>${g.cat}</small></div><span class="copy-btn">Edit</span></div>`).join('');
+
+      const acc=getActiveAccount(db);
+      document.getElementById('adm-acc-method').value=acc.method||'';document.getElementById('adm-acc-number').value=acc.number||'';document.getElementById('adm-acc-holder').value=acc.holder||'';document.getElementById('adm-stake').value=db.stake||10;
+      document.getElementById('admin-acc-list').innerHTML=db.accounts.map(a=>`<div class="banner-row"><div class="banner-meta"><b>${a.method} · ${a.number}</b><small>${a.holder}</small></div><button class="btn-danger" onclick="deleteAccount('${a.id}')">Remove</button></div>`).join('');
+
+      document.getElementById('sync-worker-url').value=getWorkerUrl(db);document.getElementById('sync-admin-secret').value=getWorkerSecret(db);
+    }
+
+    function decideRequest(kind,id,decision){ const db=loadDB();const list=kind==='deposit'?db.depositRequests:db.withdrawRequests;const req=list.find(x=>x.id===id);if(!req||req.status!=='PENDING')return;const user=db.users[req.phone];if(kind==='deposit'&&decision==='APPROVED'&&user)user.balance=round2(user.balance+req.amount);if(kind==='withdraw'&&decision==='REJECTED'&&user)user.balance=round2(user.balance+req.amount);req.status=decision;req.decidedAt=nowStamp();saveDB(db);syncPublicUI();renderAdminPanels();toast(decision); }
+    function openWalletTab(mode){ setWalletMode(mode);go('wallet'); }
+    function setWalletMode(mode){ const isDep=mode==='deposit';document.getElementById('wallet-deposit-box').classList.toggle('hidden',!isDep);document.getElementById('wallet-withdraw-box').classList.toggle('hidden',isDep);document.getElementById('btn-mode-dep').className='mode-btn'+(isDep?' active-dep':'');document.getElementById('btn-mode-wit').className='mode-btn'+(!isDep?' active-wit':''); }
+    function submitDepositRequest(){ const db=loadDB();if(!db.session){toast('Login ያድርጉ');return go('login');}const amt=round2(document.getElementById('dep-amt').value);const ref=(document.getElementById('dep-ref').value||'REF').trim();if(amt<=0)return toast('መጠን ያስገቡ');const acc=getActiveAccount(db);db.depositRequests.unshift({id:'DEP_'+Date.now(),phone:db.session,amount:amt,detail:`${acc.method} (${acc.number}) Ref:${ref}`,screenshot:pendingScreenshotData||'',status:'PENDING',createdAt:nowStamp(),decidedAt:null});saveDB(db);pendingScreenshotData='';document.getElementById('dep-ss').value='';document.getElementById('dep-ss-preview').classList.add('hidden');toast('ተልኳል'); }
+    function submitWithdrawRequest(){ const db=loadDB();if(!db.session){toast('Login ያድርጉ');return go('login');}const amt=round2(document.getElementById('wit-amt').value);const acc=(document.getElementById('wit-acc').value||'Telebirr').trim();const user=db.users[db.session];if(amt<=0||round2(user.balance)<amt)return toast('ቀሪ ሂሳብ በቂ አይደለም');user.balance=round2(user.balance-amt);db.withdrawRequests.unshift({id:'WIT_'+Date.now(),phone:db.session,amount:amt,detail:`To:${acc}`,status:'PENDING',createdAt:nowStamp(),decidedAt:null});saveDB(db);syncPublicUI();toast('ተልኳል'); }
+    async function addNewGame(){ const name=(document.getElementById('new-game-name').value||'').trim();if(!name)return toast('ስም ያስገቡ');const cat=document.getElementById('new-game-cat').value;const badge=(document.getElementById('new-game-badge').value||'').trim();const banner=(document.getElementById('new-game-banner-url').value||'').trim()||'./11676.webp';const db=loadDB();db.games.unshift({name,bg:'linear-gradient(135deg,#111827,#4f46e5,#9ef048)',badge,bbg:'#16a34a',cat,banner});saveDB(db);syncPublicUI();renderAdminPanels();await publishToWorker(db,true); }
+
+    function syncPublicUI(){
+      const db=loadDB();const user=db.session?db.users[db.session]:null;
+      document.getElementById('guest-actions').classList.toggle('hidden',!!user);document.getElementById('user-actions').classList.toggle('hidden',!user);
+      const b=user?round2(user.balance).toFixed(2):'0.00';document.getElementById('bal-val').textContent=b;document.getElementById('wallet-bal-disp').textContent=b+' ETB';
+
+      const acc=getActiveAccount(db);
+      document.getElementById('wallet-acc-pills').innerHTML=db.accounts.map(a=>`<button type="button" class="acc-pill ${a.id===acc.id?'active':''}" onclick="selectWalletAccount('${a.id}')">${a.method}</button>`).join('');
+      document.getElementById('pub-acc-disp').textContent=`${acc.method} ${acc.number}`;
+      document.getElementById('pub-holder-disp').textContent=acc.holder||'Hagere Bet Official';
+
+      const h=db.hero||DEFAULT_HERO;
+      document.getElementById('hero-title').innerHTML=h.title.replace(/(\d+[^\s]*)/,'<b>$1</b>');
+      document.getElementById('hero-num').textContent=h.num||'10';document.getElementById('hero-lbl').innerHTML=(h.lbl||'free bets').replace(' ','<br/>');
+      document.getElementById('hero-cta').textContent=h.cta||'Deposit now';document.getElementById('hero-tag').textContent=h.tag||'hagerebet.com | 21+';
+      const hi=document.getElementById('hero-img');hi.src=h.banner||'./11671.jpg';hi.style.display='';
+
+      document.getElementById('promo-list').innerHTML=db.promos.map(p=>`<div class="promo-card"><img class="promo-img" src="${p.banner||'./11671.jpg'}" alt="${p.title}" onerror="this.style.display='none'"/><div class="promo-body"><h3 style="margin:0 0 6px">${p.title}</h3><p style="margin:0 0 12px;color:#4b5563">${p.desc||''}</p><button class="btn-more" onclick="openWalletTab('deposit')">Deposit</button><div class="clear"></div></div></div>`).join('');
+
+      renderGrid('home-grid',db.games);renderGrid('other-grid',db.games);
+    }
+
+    function go(view){ ['home','promo','wallet','other','register','login'].forEach(v=>document.getElementById('view-'+v).classList.toggle('hidden',v!==view));const isAuth=view==='register'||view==='login';document.getElementById('header').classList.toggle('hidden',isAuth);document.getElementById('bottom-nav').classList.toggle('hidden',isAuth);document.getElementById('app').classList.toggle('dark-mode',isAuth);document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));const nav=document.getElementById('nav-'+view);if(nav)nav.classList.add('active');window.scrollTo(0,0); }
+    function cardHTML(g){ const b=g.badge?`<span class="badge" style="background:${g.bbg||'#16a34a'}">${g.badge}</span>`:'';const img=g.banner?`<img class="g-banner" src="${g.banner}" alt="${g.name}" onerror="this.remove()"/>`:'';return `<div class="card" style="background:${g.bg}" onclick="openGameStage('${g.name.replace(/'/g,"\\'")}')">${img}${b}<div class="g-name">${g.name}</div></div>`; }
+    function renderGrid(id,list){ document.getElementById(id).innerHTML=list.map(cardHTML).join(''); }
+    function filterCat(cat,el){ const db=loadDB();document.querySelectorAll('.cat').forEach(c=>c.classList.remove('active'));if(el)el.classList.add('active');renderGrid('home-grid',cat==='all'?db.games:db.games.filter(g=>g.cat===cat)); }
+
+    function registerUser(e){
       e.preventDefault();
-      const name=document.getElementById('regName').value.trim(), phone=document.getElementById('regPhone').value.trim(), pass=document.getElementById('regPass').value;
-      state.users[phone]={name,phone,pass,balance:state.users[phone]?.balance||0};
-      state.currentUser=phone; save(); close('authModal');
-    };
-    document.getElementById('loginForm').onsubmit=e=>{
+      const phone=normPhone(document.getElementById('reg-phone').value);
+      const p1=document.getElementById('reg-pass').value;
+      const p2=document.getElementById('reg-pass2').value;
+      if(phone.length<9) return toast('ትክክለኛ ስልክ ቁጥር ያስገቡ');
+      if(p1.length<4) return toast('Password ቢያንስ 4 ፊደል ይሁን');
+      if(p1!==p2) return toast('Password አይመሳሰልም');
+      const db=loadDB();
+      if(db.users[phone]) return toast('ይህ ቁጥር ቀድሞ ተመዝግቧል! ድጋሚ መመዝገብ አይቻልም');
+      db.users[phone]={phone,pass:p1,balance:0,createdAt:nowStamp()};
+      db.session=phone;
+      saveDB(db); syncPublicUI(); go('home');
+      toast('አካውንት ተፈጥሯል');
+    }
+
+    function loginUser(e){
       e.preventDefault();
-      const phone=document.getElementById('loginPhone').value.trim(), pass=document.getElementById('loginPass').value, u=state.users[phone];
-      if(!u||u.pass!==pass){ document.getElementById('authStatus').textContent='Invalid credentials.'; return; }
-      state.currentUser=phone; save(); close('authModal');
-    };
-    document.getElementById('logout').onclick=()=>{state.currentUser=null;save();close('profileModal')};
-    document.getElementById('depositForm').onsubmit=e=>{
-      e.preventDefault();
-      if(!user()) return switchAuth('login');
-      const amount=Number(document.getElementById('depositAmount').value), tx=document.getElementById('depositTx').value.trim();
-      state.deposits.unshift({amount,tx,status:'pending',phone:user().phone,time:new Date().toISOString()});
-      save(); document.getElementById('depositStatus').textContent='Submitted for admin approval.';
-    };
-    document.getElementById('runRound').onclick=()=>{
-      const n=(1.15+Math.random()*6.8).toFixed(2);
-      document.getElementById('multiplier').textContent=n+'x';
-      document.getElementById('gameStatus').textContent='Demo round finished at '+n+'x.';
-    };
-    document.addEventListener('click',e=>{
-      const closeBtn=e.target.closest('[data-close]');
-      if(closeBtn) close(closeBtn.dataset.close);
-      const action=e.target.closest('[data-action]');
-      if(action){
-        if(action.dataset.action==='login') switchAuth('login');
-        if(action.dataset.action==='register') switchAuth('register');
-        if(action.dataset.action==='deposit'){ if(user())open('depositModal');else switchAuth('login'); }
-      }
-      const game=e.target.closest('[data-game]');
-      if(game){ document.getElementById('gameTitle').textContent=games[Number(game.dataset.game)][0]+' (Demo)'; open('gameModal'); }
-      const nav=e.target.closest('[data-nav]');
-      if(nav){
-        document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===nav));
-        if(nav.dataset.nav==='profile'){ if(user())open('profileModal');else switchAuth('login'); }
-        if(nav.dataset.nav==='games') document.querySelector('main').scrollIntoView({behavior:'smooth'});
-      }
-    });
-    renderGames(); renderAuth();
+      const phone=normPhone(document.getElementById('login-phone').value);
+      const pass=document.getElementById('login-pass').value;
+      const db=loadDB();
+      const u=db.users[phone];
+      if(!u) return toast('ይህ ስልክ ቁጥር አልተመዘገበም');
+      if(u.pass!==pass) return toast('Password ስህተት ነው! ትክክለኛውን ያስገቡ');
+      db.session=phone;
+      saveDB(db); syncPublicUI(); go('home');
+      toast('እንኳን ደህና መጡ');
+    }
+
+    function logout(){ const db=loadDB();db.session=null;saveDB(db);syncPublicUI(); }
+    function toggleEye(id){ const inp=document.getElementById(id);inp.type=inp.type==='password'?'text':'password'; }
+    function openSearch(){ document.getElementById('search-modal').classList.add('open');renderSearch(''); }
+    function renderSearch(q){ const db=loadDB();q=q.toLowerCase().trim();renderGrid('search-grid',db.games.filter(g=>g.name.toLowerCase().includes(q))); }
+    function openHistory(){ const db=loadDB();const rows=[...db.depositRequests.map(r=>`DEP ${r.amount.toFixed(2)} · ${r.status}`),...db.withdrawRequests.map(r=>`WIT ${r.amount.toFixed(2)} · ${r.status}`)];document.getElementById('history-list').innerHTML=rows.length?rows.map(x=>`<div class="req-card">${x}</div>`).join(''):'ምንም የለም';document.getElementById('history-modal').classList.add('open'); }
+    function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+    syncPublicUI();
+    pullFromWorker(false);
   </script>
 </body>
 </html>
