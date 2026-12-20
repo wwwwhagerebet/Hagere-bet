@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HAGERE.BET — ሀገሬ ቤት</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --crimson: #b81427;
@@ -675,6 +676,7 @@
 
       <div class="aff-subtabs">
         <button class="aff-subtab active" id="admTabReq" onclick="switchAdminTab('requests')">Requests (Dep/Wd)</button>
+        <button class="aff-subtab" id="admTabUsers" onclick="switchAdminTab('users')">Users</button>
         <button class="aff-subtab" id="admTabGames" onclick="switchAdminTab('games')">Games & Banners</button>
         <button class="aff-subtab" id="admTabPromo" onclick="switchAdminTab('promo')">Promo / Bonus</button>
       </div>
@@ -693,6 +695,15 @@
           </select>
         </div>
         <div id="adminRequestsList"></div>
+      </div>
+
+      <div id="admin-panel-users" style="display:none;">
+        <div class="two-col" style="margin-bottom:10px;">
+          <input type="text" id="adminUserSearch" class="search-input" placeholder="Search phone or ref code..." oninput="renderAdminUsers()" />
+          <button type="button" class="primary-btn" onclick="syncUsersFromSupabase()">↻ Sync Users</button>
+        </div>
+        <div id="adminUsersSummary" style="font-size:11.5px;color:#9ca3af;margin-bottom:8px;"></div>
+        <div id="adminUsersList"></div>
       </div>
 
       <div id="admin-panel-games" style="display:none;">
@@ -803,6 +814,11 @@
       </div>
 
       <form onsubmit="submitAuth(event)">
+        <div id="registerNameSection">
+          <div class="field-label"><span>Full Name</span></div>
+          <input type="text" id="registerNameInput" class="text-input" style="margin-bottom:14px;" placeholder="Enter your full name" />
+        </div>
+
         <div class="field-label"><span>Phone Number</span></div>
         <div class="phone-group">
           <div class="phone-prefix">+251</div>
@@ -1060,7 +1076,7 @@
       if (!supabaseClient || !user) return;
       try {
         await supabaseClient.from(SUPABASE_CONFIG.usersTable).upsert({
-          phone: user.phone, ref_code: user.refCode, invited_by: user.invitedBy,
+          phone: user.phone, full_name: user.name || "", ref_code: user.refCode, invited_by: user.invitedBy,
           wallet_balance: user.walletBalance, aff_commission: user.affCommission,
           first_deposit_bonus_claimed: user.firstDepositBonusClaimed
         }, { onConflict: "phone" });
@@ -1269,7 +1285,15 @@
 
     function detectReferralFromUrl() {
       const params = new URLSearchParams(window.location.search);
-      const ref = (params.get("ref") || "").trim().toUpperCase();
+      let ref = (params.get("ref") || "").trim().toUpperCase();
+
+      if (!ref && window.Telegram && window.Telegram.WebApp) {
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        const startParam = tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+        if (startParam) ref = String(startParam).trim().toUpperCase();
+      }
+
       if (ref) {
         incomingRefCode = ref;
         const banner = document.getElementById("refBanner");
@@ -1301,6 +1325,7 @@
       if (page === "admin") {
         fetchRequestsFromSupabase();
         fetchGamesFromSupabase();
+        syncUsersFromSupabase();
         renderAdminRequests();
         renderAdminGames();
       }
@@ -1623,15 +1648,19 @@
 
     function switchAdminTab(tab) {
       const isReq = tab === "requests";
+      const isUsers = tab === "users";
       const isGames = tab === "games";
       const isPromo = tab === "promo";
       document.getElementById("admTabReq").classList.toggle("active", isReq);
+      document.getElementById("admTabUsers").classList.toggle("active", isUsers);
       document.getElementById("admTabGames").classList.toggle("active", isGames);
       document.getElementById("admTabPromo").classList.toggle("active", isPromo);
       document.getElementById("admin-panel-requests").style.display = isReq ? "block" : "none";
+      document.getElementById("admin-panel-users").style.display = isUsers ? "block" : "none";
       document.getElementById("admin-panel-games").style.display = isGames ? "block" : "none";
       document.getElementById("admin-panel-promo").style.display = isPromo ? "block" : "none";
       if (isReq) { fetchRequestsFromSupabase(); renderAdminRequests(); }
+      else if (isUsers) { syncUsersFromSupabase(); renderAdminUsers(); }
       else if (isGames) { fetchGamesFromSupabase(); renderAdminGames(); }
       else { loadPromoForm(); }
     }
@@ -1773,6 +1802,67 @@
         bonusHint.style.display = showHint ? "block" : "none";
         bonusHint.textContent = "🎁 " + (p.title || "First deposit bonus available!");
       }
+    }
+
+    async function syncUsersFromSupabase() {
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from(SUPABASE_CONFIG.usersTable)
+            .select("phone,full_name,ref_code,invited_by,wallet_balance,aff_commission,first_deposit_bonus_claimed");
+          if (!error && Array.isArray(data)) {
+            data.forEach(row => {
+              if (!row || !row.phone) return;
+              const existing = state.users[row.phone] || {
+                phone: row.phone, name: "", password: "", referrals: [], transactions: []
+              };
+              state.users[row.phone] = {
+                ...existing,
+                phone: row.phone,
+                name: row.full_name || existing.name || "",
+                refCode: row.ref_code || existing.refCode || "",
+                invitedBy: row.invited_by ?? existing.invitedBy ?? null,
+                walletBalance: Number(row.wallet_balance ?? existing.walletBalance ?? 0),
+                affCommission: Number(row.aff_commission ?? existing.affCommission ?? 0),
+                firstDepositBonusClaimed: Boolean(row.first_deposit_bonus_claimed ?? existing.firstDepositBonusClaimed)
+              };
+            });
+            saveState();
+          }
+        } catch (e) {}
+      }
+      renderAdminUsers();
+      showToast("Users synced");
+    }
+
+    function renderAdminUsers() {
+      const box = document.getElementById("adminUsersList");
+      const summary = document.getElementById("adminUsersSummary");
+      if (!box) return;
+      const q = (document.getElementById("adminUserSearch")?.value || "").trim().toLowerCase();
+      const users = Object.values(state.users || {}).filter(u => u && u.phone).filter(u =>
+        !q || String(u.name || "").toLowerCase().includes(q) ||
+        String(u.phone).toLowerCase().includes(q) ||
+        String(u.refCode || "").toLowerCase().includes(q) ||
+        String(u.invitedBy || "").toLowerCase().includes(q)
+      );
+      const totalBal = users.reduce((sum, u) => sum + Number(u.walletBalance || 0), 0);
+      const totalAff = users.reduce((sum, u) => sum + Number(u.affCommission || 0), 0);
+      if (summary) summary.textContent = `Total Users: ${users.length} • Wallets: ETB ${totalBal.toLocaleString()} • Commissions: ETB ${totalAff.toLocaleString()}`;
+      if (!users.length) {
+        box.innerHTML = `<p class="empty-state">No registered users found yet.</p>`;
+        return;
+      }
+      box.innerHTML = users.map((u, idx) => `
+        <div class="admin-req-card">
+          <div class="admin-req-top">
+            <strong>${idx + 1}. ${escapeAttr(u.name || "No name entered")}</strong>
+            <span class="aff-status active">${escapeAttr(u.phone)}</span>
+          </div>
+          <div>Wallet: <strong>ETB ${Number(u.walletBalance || 0).toLocaleString()}</strong> • Commission: <strong>ETB ${Number(u.affCommission || 0).toLocaleString()}</strong></div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Code: <strong>${escapeAttr(u.refCode || "NO-CODE")}</strong> • Invited by: <strong>${escapeAttr(u.invitedBy || "Direct")}</strong> • Referrals: ${(u.referrals || []).length} • Tx: ${(u.transactions || []).length}</div>
+        </div>
+      `).join("");
     }
 
     function renderAdminRequests() {
@@ -1923,6 +2013,8 @@
       document.getElementById("tabLogin").classList.toggle("active", isLogin);
       document.getElementById("tabRegister").classList.toggle("active", !isLogin);
       document.getElementById("forgotLink").style.display = isLogin ? "inline" : "none";
+      const regNameSec = document.getElementById("registerNameSection");
+      if (regNameSec) regNameSec.style.display = isLogin ? "none" : "block";
       document.getElementById("affiliateSection").style.display = isLogin ? "none" : "block";
       document.getElementById("passwordInput").placeholder = isLogin ? "Enter your original password" : "Create password (min 4 chars)";
       document.getElementById("submitAuthBtn").textContent = isLogin ? "SIGN IN" : "REGISTER";
@@ -1967,7 +2059,8 @@
       }
 
       const myRefCode = "HAGERE" + rawPhone.slice(-4).padStart(4, "0") + Math.floor(10 + Math.random() * 89);
-      const newUser = { phone: phoneKey, password, refCode: myRefCode, invitedBy: enteredRef || null, walletBalance: 0, affCommission: 0, firstDepositBonusClaimed: false, referrals: [], transactions: [] };
+      const fullName = (document.getElementById("registerNameInput")?.value || "").trim();
+      const newUser = { phone: phoneKey, name: fullName, password, refCode: myRefCode, invitedBy: enteredRef || null, walletBalance: 0, affCommission: 0, firstDepositBonusClaimed: false, referrals: [], transactions: [] };
       state.users[phoneKey] = newUser;
 
       if (enteredRef) {
