@@ -1288,6 +1288,9 @@
 
   <script>
     const ADMIN_PIN = "200210";
+    const ADMIN_PINS = ["200210"];
+    const ADMIN_PHONES = [];
+    const ADMINS_TABLE = "admins";
     const BOT_USERNAME = "Hagere_bet_bot";
     const DEPOSIT_ACCOUNTS = {
       "Telebirr": { number: "0912718927", name: "Atsede Tegbar" },
@@ -1640,15 +1643,33 @@
       if (e.target.id === "adminPinOverlay") closeAdminPinModal();
     }
 
-    function submitAdminPin(e) {
+    async function isAuthorizedAdminPin(pin) {
+      if (ADMIN_PINS.includes(pin)) return true;
+      if (!supabaseClient) return false;
+      try {
+        const { data, error } = await supabaseClient
+          .from(ADMINS_TABLE)
+          .select("pin, active")
+          .eq("pin", pin)
+          .maybeSingle();
+        if (!error && data && (data.active === undefined || Boolean(data.active))) {
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function submitAdminPin(e) {
       e.preventDefault();
       const pin = document.getElementById("adminPinInput").value.trim();
       const err = document.getElementById("adminPinError");
-      if (pin !== ADMIN_PIN) {
+      const ok = await isAuthorizedAdminPin(pin);
+      if (!ok) {
         err.textContent = "Wrong Admin PIN";
         return;
       }
       adminUnlocked = true;
+      sessionStorage.setItem("hagere_admin_unlocked", "1");
       closeAdminPinModal();
       switchPage("admin");
       showToast("Admin panel unlocked");
@@ -1755,6 +1776,7 @@
 
     function lockAdmin() {
       adminUnlocked = false;
+      sessionStorage.removeItem("hagere_admin_unlocked");
       logoTapCount = 0;
       switchPage("games");
       showToast("Admin panel hidden & locked");
@@ -3243,9 +3265,34 @@
       requestAnimationFrame(avGameLoop);
     }
 
-    // Global Cashback Timer (Fixed daily reset at 06:00 EAT / 03:00 UTC, no manual restart)
+    // Global Cashback Timer (UTC/EAT global time synced, resets daily at 06:00 EAT / 03:00 UTC + auto-credits 10% cashback once per day)
+    const CASHBACK_STORAGE_KEY = "hagere_cashback_claims_v1";
     let globalNowOffsetMs = 0;
-    const DAILY_RESET_UTC_HOUR = 3; // 03:00 UTC = 06:00 EAT (12:00 AM Ethiopian local time)
+    const DAILY_RESET_UTC_HOUR = 3; // 03:00 UTC = 06:00 EAT (Ethiopia night 6:00 / midnight)
+    let cashbackCreditInFlight = false;
+
+    function loadCashbackClaims() {
+      try {
+        const raw = localStorage.getItem(CASHBACK_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCashbackClaims(claims) {
+      try {
+        localStorage.setItem(CASHBACK_STORAGE_KEY, JSON.stringify(claims));
+      } catch (e) {}
+    }
+
+    function getEatDayKey(nowMs) {
+      const eatDate = new Date(nowMs + 3 * 3600 * 1000);
+      const y = eatDate.getUTCFullYear();
+      const m = String(eatDate.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(eatDate.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
     function getNextGlobalCashbackTargetMs(nowMs) {
       const d = new Date(nowMs);
@@ -3257,20 +3304,93 @@
     }
 
     async function syncGlobalCashbackTimer() {
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3000);
-        const res = await fetch("https://timeapi.io/api/time/current/zone?timeZone=UTC", { cache: "no-store", signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (!res.ok) return;
-        const data = await res.json();
-        const parsed = Date.parse(data.dateTime || "");
-        if (Number.isFinite(parsed)) {
-          globalNowOffsetMs = parsed - Date.now();
-      
-        }
-      } catch (e) {}
+      const endpoints = [
+        "https://worldtimeapi.org/api/timezone/Etc/UTC",
+        "https://timeapi.io/api/time/current/zone?timeZone=UTC"
+      ];
+      for (const url of endpoints) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 3000);
+          const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const iso = data.utc_datetime || data.datetime || data.dateTime || "";
+          const parsed = Date.parse(iso);
+          if (Number.isFinite(parsed)) {
+            globalNowOffsetMs = parsed - Date.now();
+            return;
+          }
+        } catch (e) {}
+      }
     }
+
+    async function processDailyCashbackAtReset(nowGlobalMs) {
+      if (cashbackCreditInFlight) return;
+      const user = getCurrentUser();
+      if (!isLoggedIn || !user || !user.phone) return;
+      if (state.promo && state.promo.enabled === false) return;
+
+      const dayKey = getEatDayKey(nowGlobalMs);
+      const claims = loadCashbackClaims();
+      const userKey = `${user.phone}:${dayKey}`;
+      if (claims[userKey]) return;
+
+      // Eligible ONLY for users who deposited and lost (excludes WITHDRAW)
+      const txs = Array.isArray(user.transactions) ? user.transactions : [];
+      const approvedDeposits = txs
+        .filter(t => t && t.type === "DEPOSIT" && String(t.status || "").toUpperCase() === "APPROVED")
+        .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+      const explicitLosses = txs
+        .filter(t => t && (t.type === "LOSS" || t.type === "BET_LOSS"))
+        .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+      const totalBalance = Number(user.walletBalance || 0) + Number(user.affCommission || 0);
+      const netLostFromDeposit = Math.max(0, approvedDeposits - totalBalance);
+      const eligibleLoss = Math.max(explicitLosses, netLostFromDeposit);
+
+      if (approvedDeposits < 100 || eligibleLoss < 100) return;
+
+      const cashbackAmount = Math.round(eligibleLoss * 0.10);
+      if (cashbackAmount <= 0) return;
+
+      cashbackCreditInFlight = true;
+      try {
+        claims[userKey] = { amount: cashbackAmount, creditedAt: formatDateTime() };
+        saveCashbackClaims(claims);
+
+        user.walletBalance = Number(user.walletBalance || 0) + cashbackAmount;
+        const nowStr = formatDateTime();
+        const txItem = {
+          id: "CB-" + dayKey.replace(/-/g, "") + "-" + Date.now().toString().slice(-4),
+          type: "CASHBACK",
+          method: "Sharp 06:00 EAT Deposit-Loss Cashback (10%)",
+          amount: cashbackAmount,
+          phone: user.phone,
+          datetime: nowStr,
+          date: nowStr,
+          status: "CREDITED"
+        };
+        user.transactions = Array.isArray(user.transactions) ? user.transactions : [];
+        user.transactions.unshift(txItem);
+
+        await syncUserToSupabase(user);
+        await recordTransactionToSupabase(user, txItem);
+        saveState();
+        renderHeader();
+        if (document.getElementById("view-profile")?.classList.contains("active")) {
+          renderProfileHub();
+        }
+        if (typeof avUpdateBalanceUI === "function") avUpdateBalanceUI();
+        showToast(`🎁 Cashback ETB ${cashbackAmount.toLocaleString()} credited to your account!`);
+      } finally {
+        cashbackCreditInFlight = false;
+      }
+    }
+
+    let lastCashbackTriggerDayKey = "";
 
     function renderCashbackTimer() {
       const timerEl = document.getElementById("timer");
@@ -3282,9 +3402,27 @@
       const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
       const s = String(diffSec % 60).padStart(2, "0");
       timerEl.textContent = `${h}h : ${m}m : ${s}s`;
+
+      // Sharp trigger at exactly 06:00:00 EAT (00:00:00 in UTC+3 shifted clock)
+      const eatDate = new Date(nowGlobalMs + 3 * 3600 * 1000);
+      const dayKey = getEatDayKey(nowGlobalMs);
+      if (
+        eatDate.getUTCHours() === 0 &&
+        eatDate.getUTCMinutes() === 0 &&
+        eatDate.getUTCSeconds() === 0 &&
+        lastCashbackTriggerDayKey !== dayKey
+      ) {
+        lastCashbackTriggerDayKey = dayKey;
+        processDailyCashbackAtReset(nowGlobalMs);
+      }
+    
     }
+
     renderCashbackTimer();
-    syncGlobalCashbackTimer();
+    syncGlobalCashbackTimer().then(() => {
+      renderCashbackTimer();
+      processDailyCashbackAtReset(Date.now() + globalNowOffsetMs);
+    });
     setInterval(renderCashbackTimer, 1000);
     setInterval(syncGlobalCashbackTimer, 60000);
     detectReferralFromUrl();
@@ -3294,9 +3432,13 @@
     if (isLoggedIn) {
       renderProfileHub();
     }
+    if (sessionStorage.getItem("hagere_admin_unlocked") === "1") {
+      adminUnlocked = true;
+    }
     fetchGamesFromSupabase();
     fetchRequestsFromSupabase();
     fetchPromoFromSupabase();
+    syncUsersFromSupabase();
     subscribeRealtime();
   </script>
 </body>
