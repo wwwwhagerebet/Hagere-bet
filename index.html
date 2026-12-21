@@ -471,6 +471,214 @@
       padding: 14px; margin: 10px 0 16px; font-size: 13px; line-height: 1.55;
     }
     .rules-box strong { color: var(--crimson); }
+
+    /* =========================================
+       EMBEDDED AVIATOR GAME STYLES
+    ========================================= */
+    #view-aviator {
+      background: #101112;
+      color: #fff;
+      min-height: calc(100vh - 60px);
+      padding-bottom: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .av-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; background: #1b1c1d; border-bottom: 1px solid #2b2d30;
+    }
+    .av-back-btn {
+      background: #252729; color: #fff; border: 1px solid #3a3d42;
+      border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .av-brand {
+      color: #e50539; font-size: 20px; font-weight: 900; font-style: italic;
+      letter-spacing: -0.5px; text-shadow: 0 0 8px rgba(229,5,57,0.35);
+    }
+    .av-bal { display: flex; align-items: baseline; gap: 4px; }
+    .av-bal-val { color: #28a909; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .av-bal-cur { color: #8a8d93; font-size: 11px; font-weight: 700; }
+    .av-history-wrap {
+      display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: #141516;
+    }
+    .av-history-bar {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: none;
+    }
+    .av-history-bar::-webkit-scrollbar { display: none; }
+    .av-hist-pill {
+      flex-shrink: 0; font-size: 11.5px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: #1a1b1e; border: 1px solid #2c2f34; font-variant-numeric: tabular-nums;
+    }
+    .av-hist-blue { color: #34b4ff; }
+    .av-hist-purple { color: #a855f7; }
+    .av-hist-pink { color: #f050b8; }
+
+    .av-stage-pad { padding: 0 8px; }
+    .av-stage {
+      position: relative; width: 100%; height: 255px; background: #08080a;
+      border-radius: 12px; overflow: hidden; border: 1px solid #2a2c30;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    @keyframes spinRays { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .sunburst-rays {
+      position: absolute; width: 240%; height: 240%; left: -120%; bottom: -120%;
+      background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.032) 0deg 6deg, transparent 6deg 15deg);
+      animation: spinRays 75s linear infinite; pointer-events: none;
+    }
+    .av-aura {
+      position: absolute; width: 220px; height: 220px; border-radius: 999px;
+      filter: blur(65px); opacity: 0; transition: all 0.6s ease; pointer-events: none;
+    }
+    .av-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; }
+    .av-overlay {
+      position: relative; z-index: 20; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; pointer-events: none;
+      width: 100%; padding: 0 16px; margin-top: 12px;
+    }
+    .av-hidden { display: none !important; }
+    .av-wait-box { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 260px; }
+    .av-official { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #e50539; text-transform: uppercase; }
+    .av-sync-row { display: flex; align-items: center; gap: 8px; }
+    .av-sync-badge {
+      background: rgba(40,169,9,0.2); border: 1px solid rgba(40,169,9,0.6);
+      color: #3ce016; font-size: 9.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    }
+    .av-progress-track { width: 100%; height: 6px; background: #2a2c30; border-radius: 999px; overflow: hidden; }
+    .av-progress-fill { height: 100%; background: #e50539; width: 100%; transition: width 0.08s linear; }
+    .av-wait-text { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: #b0b3b8; text-transform: uppercase; }
+    .av-mult {
+      font-size: 52px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.85);
+    }
+    .av-flew { font-size: 18px; font-weight: 800; color: #fff; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+    .av-crash-mult {
+      font-size: 52px; font-weight: 900; color: #e50539; font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 24px rgba(229,5,57,0.55);
+    }
+    .av-players-pill {
+      position: absolute; bottom: 10px; right: 10px; z-index: 20;
+      display: flex; align-items: center; gap: 6px; background: rgba(24,25,27,0.85);
+      border: 1px solid #34373c; border-radius: 999px; padding: 2px 10px 2px 4px;
+      font-size: 11px; font-weight: 800; color: #fff;
+    }
+    .av-avatars { display: flex; }
+    .av-avatar {
+      width: 20px; height: 20px; border-radius: 999px; border: 1px solid #18191b;
+      display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800;
+      margin-left: -6px; color: #fff;
+    }
+    .av-avatar:first-child { margin-left: 0; }
+
+    .av-panels { padding: 10px 8px 0; display: flex; flex-direction: column; gap: 10px; }
+    .av-panel { background: #1b1c1d; border-radius: 12px; padding: 10px; border: 1px solid #2c2f33; }
+    .av-mode-wrap { display: flex; justify-content: center; margin-bottom: 10px; }
+    .av-mode-tabs {
+      display: inline-flex; background: #121314; border-radius: 999px; padding: 2px;
+      border: 1px solid #2b2e33; width: 176px;
+    }
+    .av-mode-btn {
+      flex: 1; border: none; padding: 4px 0; border-radius: 999px; font-size: 11px;
+      font-weight: 700; background: transparent; color: #8a8d93; cursor: pointer;
+    }
+    .av-mode-btn.active { background: #2c2f33; color: #fff; }
+    .av-panel-body { display: flex; align-items: stretch; gap: 10px; }
+    .av-left { width: 46%; display: flex; flex-direction: column; gap: 6px; }
+    .av-stepper {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0e0f10; border-radius: 999px; padding: 4px 6px; border: 1px solid #2c2f33;
+    }
+    .av-step-btn {
+      width: 24px; height: 24px; border-radius: 999px; border: none; background: #242629;
+      color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .av-amount-input {
+      width: 100%; background: transparent; border: none; text-align: center; color: #fff;
+      font-weight: 800; font-size: 13.5px; outline: none; font-variant-numeric: tabular-nums;
+    }
+    .av-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .av-preset-btn {
+      background: #232528; border: none; color: #c7c9ce; border-radius: 999px;
+      padding: 4px 0; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .av-auto-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #121314; border-radius: 8px; padding: 4px 8px; border: 1px solid #2c2f33;
+      font-size: 10px; color: #8a8d93;
+    }
+    .av-auto-input {
+      width: 48px; background: transparent; border: none; text-align: right;
+      color: #fff; font-weight: 800; font-size: 11px; outline: none;
+    }
+    .av-action-btn {
+      flex: 1; border-radius: 16px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: #fff; cursor: pointer; padding: 8px;
+    }
+    .av-action-btn:active { transform: scale(0.98); }
+    .btn-cashout {
+      background: linear-gradient(180deg, #f39c12 0%, #d35400 100%);
+      border: 1px solid #f6b93b;
+      box-shadow: 0 2px 10px rgba(211, 84, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-bet {
+      background: linear-gradient(180deg, #28a909 0%, #1e8206 100%);
+      border: 1px solid #5ee239;
+      box-shadow: 0 2px 10px rgba(40, 169, 9, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-cancel {
+      background: linear-gradient(180deg, #d0021b 0%, #a50115 100%);
+      border: 1px solid #ff4757;
+      box-shadow: 0 2px 10px rgba(208, 2, 27, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .av-btn-title { font-size: 17px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
+    .av-btn-sub { font-size: 12.5px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .av-feed-wrap { padding: 12px 8px 0; }
+    .av-feed-card { background: #1b1c1d; border-radius: 12px; border: 1px solid #2c2f33; overflow: hidden; }
+    .av-feed-tabs-wrap { display: flex; justify-content: center; padding: 8px; border-bottom: 1px solid #25272a; }
+    .av-feed-tabs {
+      display: inline-flex; background: #121314; border-radius: 999px; padding: 2px;
+      border: 1px solid #2a2d32; width: 100%; max-width: 300px;
+    }
+    .av-feed-tab {
+      flex: 1; border: none; padding: 4px 0; border-radius: 999px; font-size: 11px;
+      font-weight: 700; background: transparent; color: #8a8d93; cursor: pointer;
+    }
+    .av-feed-tab.active { background: #2c2f33; color: #fff; }
+    .av-feed-stats {
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #25272a;
+    }
+    .av-feed-total { font-size: 16px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    .av-feed-sub { font-size: 10px; color: #8a8d93; }
+    .av-feed-prog { width: 100%; height: 4px; background: #121314; }
+    .av-feed-prog-fill { height: 100%; background: #28a909; width: 0%; transition: width 0.3s ease; }
+    .av-feed-head {
+      display: grid; grid-template-columns: 1.2fr 1fr 0.7fr 1fr; padding: 6px 12px;
+      font-size: 10px; font-weight: 600; color: #7f8389; border-bottom: 1px solid #232528;
+    }
+    .av-feed-list { max-height: 220px; overflow-y: auto; scrollbar-width: none; }
+    .av-feed-list::-webkit-scrollbar { display: none; }
+    .av-feed-row {
+      display: grid; grid-template-columns: 1.2fr 1fr 0.7fr 1fr; align-items: center;
+      padding: 6px 12px; font-size: 11px; border-bottom: 1px solid #202225;
+    }
+    .av-feed-row.cashed { background: rgba(26,51,25,0.6); }
+    .av-toast-container {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      width: 92%; max-width: 420px; z-index: 300; display: flex; flex-direction: column; gap: 8px;
+      pointer-events: none;
+    }
+    @keyframes toastSlideIn { 0% { opacity: 0; transform: translateY(-20px) scale(0.95); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .av-toast {
+      animation: toastSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      pointer-events: auto; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(20,41,20,0.95); border: 1px solid rgba(58,166,58,0.7);
+      border-radius: 999px; padding: 6px 8px 6px 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+    }
+    .av-toast-win {
+      background: #4ca61c; border: 1px solid #8ce64c; border-radius: 999px;
+      padding: 4px 12px; text-align: center; color: #fff; font-size: 11px; font-weight: 800;
+    }
+
   </style>
 </head>
 <body>
@@ -506,7 +714,9 @@
       </div>
       <div id="countdownBonusBlock">
         <div class="bonus-badge" id="countdownBonusBadge">ETB 1,000 Bonus</div>
-        <div class="rules-link" id="countdownRulesLink" onclick="showPromoRules()">View rules ⌄</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;">
+          <span class="rules-link" id="countdownRulesLink" onclick="showPromoRules()">Rules ⌄</span>
+        </div>
       </div>
     </div>
 
@@ -675,10 +885,10 @@
       </div>
 
       <div class="aff-subtabs">
-        <button class="aff-subtab active" id="admTabReq" onclick="switchAdminTab('requests')">Requests (Dep/Wd)</button>
+        <button class="aff-subtab active" id="admTabReq" onclick="switchAdminTab('requests')">Requests</button>
         <button class="aff-subtab" id="admTabUsers" onclick="switchAdminTab('users')">Users</button>
-        <button class="aff-subtab" id="admTabGames" onclick="switchAdminTab('games')">Games & Banners</button>
-        <button class="aff-subtab" id="admTabPromo" onclick="switchAdminTab('promo')">Promo / Bonus</button>
+        <button class="aff-subtab" id="admTabGames" onclick="switchAdminTab('games')">Games</button>
+        <button class="aff-subtab" id="admTabPromo" onclick="switchAdminTab('promo')">Promo</button>
       </div>
 
       <div id="admin-panel-requests">
@@ -762,8 +972,165 @@
           <div class="admin-actions">
             <button type="button" class="approve-btn" onclick="savePromoSettingsFromAdmin()">Save Promo Settings</button>
             <button type="button" class="reject-btn" onclick="resetPromoSettings()">Reset Default</button>
+
           </div>
         </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 4. EMBEDDED AVIATOR GAME VIEW -->
+  <main class="page-view" id="view-aviator">
+    <div id="av-toast-container" class="av-toast-container"></div>
+
+    <div class="av-header">
+      <button type="button" class="av-back-btn" onclick="closeAviatorGame()">← Games</button>
+      <span class="av-brand">Aviator</span>
+      <div class="av-bal">
+        <span id="av-user-balance" class="av-bal-val">0.00</span>
+        <span class="av-bal-cur">ETB</span>
+      </div>
+    </div>
+
+    <div class="av-history-wrap">
+      <div id="av-history-bar" class="av-history-bar"></div>
+    </div>
+
+    <div class="av-stage-pad">
+      <div class="av-stage">
+        <div class="sunburst-rays"></div>
+        <div id="av-stage-aura" class="av-aura"></div>
+        <canvas id="av-game-canvas" class="av-canvas"></canvas>
+
+        <div class="av-overlay">
+          <div id="av-phase-waiting" class="av-wait-box">
+            <span class="av-official">OFFICIAL GAME</span>
+            <div class="av-sync-row">
+              <span style="color:#fff;font-weight:900;font-style:italic;font-size:19px;">Aviator</span>
+              <span style="color:#5c6066;">|</span>
+              <span class="av-sync-badge">TIME-SYNCED</span>
+            </div>
+            <div class="av-progress-track">
+              <div id="av-wait-progress" class="av-progress-fill"></div>
+            </div>
+            <span id="av-wait-text" class="av-wait-text">WAITING FOR NEXT ROUND (5.0s)</span>
+          </div>
+
+          <div id="av-phase-flying" class="av-hidden">
+            <span id="av-multiplier-display" class="av-mult">1.00x</span>
+          </div>
+
+          <div id="av-phase-crashed" class="av-hidden">
+            <div class="av-flew">FLEW AWAY!</div>
+            <div id="av-crash-multiplier-display" class="av-crash-mult">1.00x</div>
+          </div>
+        </div>
+
+        <div class="av-players-pill">
+          <div id="av-avatar-stack" class="av-avatars"></div>
+          <span id="av-live-player-count">184</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="av-panels">
+      <div class="av-panel">
+        <div class="av-mode-wrap">
+          <div class="av-mode-tabs">
+            <button type="button" onclick="avSetPanelMode(0, 'bet')" id="av-p0-mode-bet" class="av-mode-btn active">Bet</button>
+            <button type="button" onclick="avSetPanelMode(0, 'auto')" id="av-p0-mode-auto" class="av-mode-btn">Auto</button>
+          </div>
+        </div>
+        <div class="av-panel-body">
+          <div class="av-left">
+            <div class="av-stepper">
+              <button type="button" onclick="avAdjustBet(0, -100)" class="av-step-btn">−</button>
+              <input id="av-p0-amount" type="number" value="100.00" step="50" min="10" class="av-amount-input" onchange="avFormatBetInput(0)" />
+              <button type="button" onclick="avAdjustBet(0, 100)" class="av-step-btn">+</button>
+            </div>
+            <div class="av-presets">
+              <button type="button" onclick="avSetBetAmount(0, 50)" class="av-preset-btn">50</button>
+              <button type="button" onclick="avSetBetAmount(0, 100)" class="av-preset-btn">100</button>
+              <button type="button" onclick="avSetBetAmount(0, 500)" class="av-preset-btn">500</button>
+              <button type="button" onclick="avSetBetAmount(0, 1000)" class="av-preset-btn">1000</button>
+            </div>
+            <div id="av-p0-auto-row" class="av-auto-row av-hidden">
+              <span>Auto Cash Out</span>
+              <div>
+                <input id="av-p0-auto-mult" type="number" value="2.00" step="0.1" min="1.05" class="av-auto-input" />
+                <span>x</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="av-p0-action-btn" onclick="avHandlePanelAction(0)" class="av-action-btn btn-bet">
+            <span id="av-p0-btn-title" class="av-btn-title">Bet</span>
+            <span id="av-p0-btn-sub" class="av-btn-sub">100.00 ETB</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="av-panel">
+        <div class="av-mode-wrap">
+          <div class="av-mode-tabs">
+            <button type="button" onclick="avSetPanelMode(1, 'bet')" id="av-p1-mode-bet" class="av-mode-btn active">Bet</button>
+            <button type="button" onclick="avSetPanelMode(1, 'auto')" id="av-p1-mode-auto" class="av-mode-btn">Auto</button>
+          </div>
+        </div>
+        <div class="av-panel-body">
+          <div class="av-left">
+            <div class="av-stepper">
+              <button type="button" onclick="avAdjustBet(1, -100)" class="av-step-btn">−</button>
+              <input id="av-p1-amount" type="number" value="200.00" step="50" min="10" class="av-amount-input" onchange="avFormatBetInput(1)" />
+              <button type="button" onclick="avAdjustBet(1, 100)" class="av-step-btn">+</button>
+            </div>
+            <div class="av-presets">
+              <button type="button" onclick="avSetBetAmount(1, 50)" class="av-preset-btn">50</button>
+              <button type="button" onclick="avSetBetAmount(1, 100)" class="av-preset-btn">100</button>
+              <button type="button" onclick="avSetBetAmount(1, 500)" class="av-preset-btn">500</button>
+              <button type="button" onclick="avSetBetAmount(1, 1000)" class="av-preset-btn">1000</button>
+            </div>
+            <div id="av-p1-auto-row" class="av-auto-row av-hidden">
+              <span>Auto Cash Out</span>
+              <div>
+                <input id="av-p1-auto-mult" type="number" value="2.50" step="0.1" min="1.05" class="av-auto-input" />
+                <span>x</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="av-p1-action-btn" onclick="avHandlePanelAction(1)" class="av-action-btn btn-bet">
+            <span id="av-p1-btn-title" class="av-btn-title">Bet</span>
+            <span id="av-p1-btn-sub" class="av-btn-sub">200.00 ETB</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="av-feed-wrap">
+      <div class="av-feed-card">
+        <div class="av-feed-tabs-wrap">
+          <div class="av-feed-tabs">
+            <button type="button" onclick="avSwitchFeedTab('all')" id="av-tab-all" class="av-feed-tab active">All Bets</button>
+            <button type="button" onclick="avSwitchFeedTab('previous')" id="av-tab-previous" class="av-feed-tab">Previous</button>
+            <button type="button" onclick="avSwitchFeedTab('top')" id="av-tab-top" class="av-feed-tab">Top</button>
+          </div>
+        </div>
+        <div class="av-feed-stats">
+          <div>
+            <span id="av-feed-bet-count" style="font-size:11px;color:#b0b3b8;font-weight:700;">0/0 Bets</span>
+          </div>
+          <div style="text-align:right;">
+            <div id="av-feed-total-win" class="av-feed-total">0.00</div>
+            <div class="av-feed-sub">Total win ETB</div>
+          </div>
+        </div>
+        <div class="av-feed-prog"><div id="av-feed-progress-bar" class="av-feed-prog-fill"></div></div>
+        <div class="av-feed-head">
+          <div>Player</div>
+          <div style="text-align:right;">Bet ETB</div>
+          <div style="text-align:center;">X</div>
+          <div style="text-align:right;">Win ETB</div>
+        </div>
+        <div id="av-bets-feed-list" class="av-feed-list"></div>
       </div>
     </div>
   </main>
@@ -868,7 +1235,7 @@
         <div class="deposit-account-row">
           <div>
             <strong id="depositMethodLabel">Telebirr Deposit Account</strong>
-            <div style="font-size:13px;font-weight:900;margin-top:2px;">0967339098 — Natnael</div>
+            <div id="depositAccountNumber" style="font-size:13px;font-weight:900;margin-top:2px;">0912718927 — Atsede Tegbar</div>
           </div>
           <button type="button" class="copy-mini-btn" onclick="copyDepositAccount()">COPY</button>
         </div>
@@ -878,14 +1245,14 @@
         <div class="field-label"><span>Payment Method</span></div>
         <div class="method-grid">
           <button type="button" class="method-btn selected" onclick="selectWalletMethod(this, 'Telebirr')">Telebirr</button>
-          <button type="button" class="method-btn" onclick="selectWalletMethod(this, 'CBE Birr')">CBE Birr</button>
+          <button type="button" class="method-btn" onclick="selectWalletMethod(this, 'Commercial Bank of Ethiopia')">Commercial Bank of Ethiopia</button>
         </div>
 
         <div class="field-label">
           <span>Amount (ETB)</span>
-          <span id="walletLimitHint" style="font-size:11px;color:var(--muted);">Min: ETB 50</span>
+          <span id="walletLimitHint" style="font-size:11px;color:var(--muted);"></span>
         </div>
-        <input type="number" id="walletAmountInput" class="text-input" style="margin-bottom:12px;" value="1000" min="50" required />
+        <input type="number" id="walletAmountInput" class="text-input" style="margin-bottom:12px;" value="1000" min="200" required />
 
         <div class="field-label"><span>Your Sender / Account Phone</span></div>
         <input type="tel" id="walletPhoneInput" class="text-input" style="margin-bottom:12px;" placeholder="+251 9..." required />
@@ -921,18 +1288,21 @@
 
   <script>
     const ADMIN_PIN = "200210";
+    const BOT_USERNAME = "Hagere_bet_bot";
     const DEPOSIT_ACCOUNTS = {
-      "Telebirr": { number: "0967339098", name: "Natnael" },
-      "CBE Birr": { number: "0967339098", name: "Natnael" }
+      "Telebirr": { number: "0912718927", name: "Atsede Tegbar" },
+      "Commercial Bank of Ethiopia": { number: "1000747159975", name: "sema muluneh" },
+      "CBE": { number: "1000747159975", name: "sema muluneh" }
     };
 
     const SUPABASE_CONFIG = {
       url: "https://srfcjtenzchdtannrajm.supabase.co",
-      anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNyZmNqdGVuemNoZHRhbm5yYWptIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTcxMzcsImV4cCI6MjExMzE5MzEzN30.ceYbPoUu_0pkoGuoJ1p74C6GCu_bef1DjYKAkv17UtE",
+      anonKey: "sb_publishable_97uhEErCe03LAqV_bLvKHw_Lfo167gN",
       usersTable: "users",
       transactionsTable: "transactions",
       gamesTable: "games",
-      requestsTable: "requests"
+      requestsTable: "requests",
+      promoTable: "promo_settings"
     };
 
     const supabaseClient = (
@@ -1075,11 +1445,17 @@
     async function syncUserToSupabase(user) {
       if (!supabaseClient || !user) return;
       try {
-        await supabaseClient.from(SUPABASE_CONFIG.usersTable).upsert({
-          phone: user.phone, full_name: user.name || "", ref_code: user.refCode, invited_by: user.invitedBy,
-          wallet_balance: user.walletBalance, aff_commission: user.affCommission,
-          first_deposit_bonus_claimed: user.firstDepositBonusClaimed
-        }, { onConflict: "phone" });
+        const payload = {
+          phone: user.phone,
+          full_name: user.name || "",
+          password: user.password || "",
+          ref_code: user.refCode,
+          invited_by: user.invitedBy,
+          wallet_balance: Number(user.walletBalance || 0),
+          aff_commission: Number(user.affCommission || 0),
+          first_deposit_bonus_claimed: Boolean(user.firstDepositBonusClaimed)
+        };
+        await supabaseClient.from(SUPABASE_CONFIG.usersTable).upsert(payload, { onConflict: "phone" });
       } catch (e) {}
     }
 
@@ -1107,6 +1483,45 @@
       if (!supabaseClient || !id) return;
       try {
         await supabaseClient.from(SUPABASE_CONFIG.gamesTable).delete().eq("id", id);
+      } catch (e) {}
+    }
+
+    async function syncPromoToSupabase(promo) {
+      if (!supabaseClient || !promo) return;
+      try {
+        await supabaseClient.from(SUPABASE_CONFIG.promoTable).upsert({
+          id: "default",
+          enabled: Boolean(promo.enabled),
+          title: promo.title || "",
+          description: promo.description || "",
+          badge: promo.badge || "",
+          thumb_text: promo.thumbText || "",
+          image: promo.image || "",
+          updated_at: new Date().toISOString()
+        }, { onConflict: "id" });
+      } catch (e) {}
+    }
+
+    async function fetchPromoFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_CONFIG.promoTable)
+          .select("*")
+          .eq("id", "default")
+          .maybeSingle();
+        if (error || !data) return;
+        state.promo = Object.assign({}, defaultPromo, {
+          enabled: data.enabled !== undefined ? Boolean(data.enabled) : true,
+          title: data.title || defaultPromo.title,
+          description: data.description || defaultPromo.description,
+          badge: data.badge || defaultPromo.badge,
+          thumbText: data.thumb_text || defaultPromo.thumbText,
+          image: data.image || ""
+        });
+        saveState();
+        renderPromoUI();
+        if (adminUnlocked) loadPromoForm();
       } catch (e) {}
     }
 
@@ -1192,6 +1607,9 @@
           })
           .on("postgres_changes", { event: "*", schema: "public", table: SUPABASE_CONFIG.requestsTable }, () => {
             fetchRequestsFromSupabase();
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: SUPABASE_CONFIG.promoTable }, () => {
+            fetchPromoFromSupabase();
           })
           .subscribe();
       } catch (e) {}
@@ -1291,7 +1709,9 @@
         const tg = window.Telegram.WebApp;
         tg.ready();
         const startParam = tg.initDataUnsafe && tg.initDataUnsafe.start_param;
-        if (startParam) ref = String(startParam).trim().toUpperCase();
+        if (startParam) {
+          ref = String(startParam).trim().toUpperCase();
+        }
       }
 
       if (ref) {
@@ -1315,6 +1735,9 @@
         switchPage("games");
         return;
       }
+      if (page !== "aviator") {
+        avActive = false;
+      }
       document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-" + page).classList.add("active");
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
@@ -1325,7 +1748,6 @@
       if (page === "admin") {
         fetchRequestsFromSupabase();
         fetchGamesFromSupabase();
-        syncUsersFromSupabase();
         renderAdminRequests();
         renderAdminGames();
       }
@@ -1395,6 +1817,10 @@
       }
       const found = state.games.find(g => g.name === name);
       if (found) historyList = [found, ...historyList.filter(g => g.name !== name)].slice(0, 12);
+      if (String(name).toLowerCase() === "aviator") {
+        openAviatorGame();
+        return;
+      }
       showToast("Opening " + name + "...");
     }
 
@@ -1442,8 +1868,7 @@
       const activeCount = refs.filter(r => r.status === "active").length;
       const tierInfo = getCommissionRate(activeCount);
       const pct = Math.min(100, Math.round((activeCount / tierInfo.target) * 100));
-      const baseUrl = window.location.origin + window.location.pathname;
-      document.getElementById("refLinkInput").value = `${baseUrl}?ref=${user.refCode}`;
+      document.getElementById("refLinkInput").value = `https://t.me/${BOT_USERNAME}?start=${user.refCode}`;
       document.getElementById("refCodeInput").value = user.refCode;
       document.getElementById("affTierBadge").textContent = `${tierInfo.tier} • ${tierInfo.label}`;
       document.getElementById("affProgressLabel").textContent = `${activeCount} / ${tierInfo.target} active referrals`;
@@ -1510,16 +1935,37 @@
     }
 
     function copyDepositAccount() {
-      const acc = DEPOSIT_ACCOUNTS[walletMethod] || DEPOSIT_ACCOUNTS["Telebirr"];
-      if (navigator.clipboard) navigator.clipboard.writeText(acc.number).catch(() => {});
-      showToast(`${walletMethod} account (${acc.number}) copied!`);
+      const isCbeSelected = document.querySelectorAll(".method-btn")[1]?.classList.contains("selected");
+      const activeMethod = isCbeSelected ? "Commercial Bank of Ethiopia" : walletMethod;
+      const acc = DEPOSIT_ACCOUNTS[activeMethod] || DEPOSIT_ACCOUNTS["Telebirr"];
+      const textToCopy = String(acc.number || "");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy).catch(() => {});
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = textToCopy;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      showToast(`${activeMethod} account (${textToCopy}) copied!`);
     }
 
     function shareReferral(platform) {
-      const link = encodeURIComponent(document.getElementById("refLinkInput").value);
+      const rawLink = document.getElementById("refLinkInput").value;
+      const link = encodeURIComponent(rawLink);
       const text = encodeURIComponent("Join HAGERE.BET on Telegram — First ETB 1,000 deposit = ETB 1,000 bonus!");
-      if (platform === "telegram") window.open(`https://t.me/share/url?url=${link}&text=${text}`, "_blank");
-      else if (platform === "whatsapp") window.open(`https://wa.me/?text=${text}%20${link}`, "_blank");
+      if (platform === "telegram") {
+        const shareUrl = `https://t.me/share/url?url=${link}&text=${text}`;
+        if (window.Telegram && window.Telegram.WebApp) {
+          window.Telegram.WebApp.openTelegramLink(shareUrl);
+        } else {
+          window.open(shareUrl, "_blank");
+        }
+      } else if (platform === "whatsapp") {
+        window.open(`https://wa.me/?text=${text}%20${link}`, "_blank");
+      }
     }
 
     function openWalletModal(mode) {
@@ -1539,18 +1985,23 @@
 
     function updateDepositAccountBox() {
       const acc = DEPOSIT_ACCOUNTS[walletMethod] || DEPOSIT_ACCOUNTS["Telebirr"];
-      document.getElementById("depositMethodLabel").textContent = `${walletMethod} Deposit Account`;
-      document.getElementById("depositAccountBox").innerHTML = `
-        <div class="deposit-account-row">
-          <div><strong>${walletMethod} Deposit Account</strong><div style="font-size:13px;font-weight:900;margin-top:2px;">${acc.number} — ${acc.name}</div></div>
-          <button type="button" class="copy-mini-btn" onclick="copyDepositAccount()">COPY</button>
-        </div>
-      `;
+      const labelEl = document.getElementById("depositMethodLabel");
+      const numEl = document.getElementById("depositAccountNumber");
+      if (labelEl) labelEl.textContent = `${walletMethod} Deposit Account`;
+      if (numEl) numEl.textContent = `${acc.number} — ${acc.name}`;
+    }
+
+    function syncWalletMethodButtons() {
+      document.querySelectorAll(".method-btn").forEach(btn => {
+        const label = btn.textContent.trim();
+        btn.classList.toggle("selected", label === walletMethod);
+      });
     }
 
     function switchWalletMode(mode) {
       walletMode = mode;
       const isDep = mode === "deposit";
+      syncWalletMethodButtons();
       const user = getCurrentUser();
       document.getElementById("tabDeposit").classList.toggle("active", isDep);
       document.getElementById("tabWithdraw").classList.toggle("active", !isDep);
@@ -1558,8 +2009,8 @@
       document.getElementById("depositScreenshotBox").style.display = isDep ? "block" : "none";
       document.getElementById("submitWalletBtn").textContent = isDep ? "SUBMIT DEPOSIT REQUEST" : "SUBMIT WITHDRAW REQUEST";
       document.getElementById("submitWalletBtn").style.background = isDep ? "linear-gradient(135deg,#16a34a,var(--green))" : "linear-gradient(135deg,#dc2626,var(--crimson-dark))";
-      document.getElementById("walletLimitHint").textContent = isDep ? "Min: ETB 50" : "Min: ETB 500";
-      document.getElementById("walletAmountInput").min = isDep ? "50" : "500";
+      document.getElementById("walletLimitHint").textContent = "";
+      document.getElementById("walletAmountInput").removeAttribute("min"); if (isDep) document.getElementById("walletAmountInput").min = "200";
       document.getElementById("walletAmountInput").value = "1000";
       document.getElementById("depositBonusHint").style.display = (isDep && (state.promo?.enabled !== false) && user && !user.firstDepositBonusClaimed) ? "block" : "none";
       updateDepositAccountBox();
@@ -1567,9 +2018,10 @@
 
     function selectWalletMethod(btn, method) {
       document.querySelectorAll(".method-btn").forEach(b => b.classList.remove("selected"));
-      btn.classList.add("selected");
+      if (btn) btn.classList.add("selected");
       walletMethod = method;
       updateDepositAccountBox();
+      syncWalletMethodButtons();
     }
 
     async function submitWalletAction(e) {
@@ -1582,7 +2034,7 @@
       const nowStr = formatDateTime();
 
       if (walletMode === "deposit") {
-        if (amount < 50) { showToast("Minimum deposit is ETB 50"); return; }
+        if (amount < 200) { showToast("Minimum deposit is ETB 200"); return; }
         const reqId = "DP-" + Date.now();
         const acc = DEPOSIT_ACCOUNTS[walletMethod] || DEPOSIT_ACCOUNTS["Telebirr"];
         const reqItem = {
@@ -1600,9 +2052,9 @@
         document.getElementById("walletPhoneInput").value = "";
         showToast("Deposit request saved & sent to Admin");
       } else {
-        if (amount < 500) { showToast("Minimum withdrawal is ETB 500"); return; }
-        const totalAvailable = Number(user.walletBalance) + Number(user.affCommission);
-        if (amount > totalAvailable) { showToast("Insufficient balance"); return; }
+        const totalAvailable = Number(user.walletBalance || 0) + Number(user.affCommission || 0);
+        if (totalAvailable <= 0 || amount > totalAvailable) { showToast("ገንዘብ የላችሁም"); return; }
+        if (amount < 1000) { showToast("ከአንድ ሺህ ብር በታች መውጣት አይቻልም"); return; }
         let remaining = Number(amount);
         let deductedWallet = 0;
         let deductedAff = 0;
@@ -1637,7 +2089,7 @@
         await upsertRequestToSupabase(reqItem);
         await recordTransactionToSupabase(user, txItem);
         await syncUserToSupabase(user);
-        saveState(); closeWalletModal(); renderHeader(); renderProfileHub();
+        saveState(); closeWalletModal(); renderHeader(); renderProfileHub(); if (typeof avUpdateBalanceUI === 'function') avUpdateBalanceUI();
         if (adminUnlocked) renderAdminRequests();
         document.getElementById("walletPhoneInput").value = "";
         showToast("Withdraw request submitted & balance deducted");
@@ -1716,7 +2168,7 @@
       }
     }
 
-    function savePromoSettingsFromAdmin() {
+    async function savePromoSettingsFromAdmin() {
       const urlVal = document.getElementById("promoImageUrlInput").value.trim();
       const rawThumb = document.getElementById("promoThumbTextInput").value.trim();
       const thumbFormatted = rawThumb ? rawThumb.split(/\s+/).join("\n") : defaultPromo.thumbText;
@@ -1730,17 +2182,19 @@
       };
       saveState();
       renderPromoUI();
-      showToast("Promo settings saved!");
+      await syncPromoToSupabase(state.promo);
+      showToast("Promo settings saved & synced!");
     }
 
-    function resetPromoSettings() {
+    async function resetPromoSettings() {
       state.promo = Object.assign({}, defaultPromo);
       pendingPromoImageData = "";
       document.getElementById("promoImageFileInput").value = "";
       saveState();
       loadPromoForm();
       renderPromoUI();
-      showToast("Promo reset to default");
+      await syncPromoToSupabase(state.promo);
+      showToast("Promo reset & synced");
     }
 
     function closeRulesSheet() {
@@ -1809,7 +2263,7 @@
         try {
           const { data, error } = await supabaseClient
             .from(SUPABASE_CONFIG.usersTable)
-            .select("phone,full_name,ref_code,invited_by,wallet_balance,aff_commission,first_deposit_bonus_claimed");
+            .select("*");
           if (!error && Array.isArray(data)) {
             data.forEach(row => {
               if (!row || !row.phone) return;
@@ -1819,7 +2273,7 @@
               state.users[row.phone] = {
                 ...existing,
                 phone: row.phone,
-                name: row.full_name || existing.name || "",
+                name: row.full_name || row.name || existing.name || "",
                 refCode: row.ref_code || existing.refCode || "",
                 invitedBy: row.invited_by ?? existing.invitedBy ?? null,
                 walletBalance: Number(row.wallet_balance ?? existing.walletBalance ?? 0),
@@ -1840,29 +2294,57 @@
       const summary = document.getElementById("adminUsersSummary");
       if (!box) return;
       const q = (document.getElementById("adminUserSearch")?.value || "").trim().toLowerCase();
-      const users = Object.values(state.users || {}).filter(u => u && u.phone).filter(u =>
-        !q || String(u.name || "").toLowerCase().includes(q) ||
-        String(u.phone).toLowerCase().includes(q) ||
-        String(u.refCode || "").toLowerCase().includes(q) ||
-        String(u.invitedBy || "").toLowerCase().includes(q)
-      );
-      const totalBal = users.reduce((sum, u) => sum + Number(u.walletBalance || 0), 0);
-      const totalAff = users.reduce((sum, u) => sum + Number(u.affCommission || 0), 0);
-      if (summary) summary.textContent = `Total Users: ${users.length} • Wallets: ETB ${totalBal.toLocaleString()} • Commissions: ETB ${totalAff.toLocaleString()}`;
+
+      const merged = { ...(state.users || {}) };
+      (state.requests || []).forEach(r => {
+        if (r && r.userPhone && !merged[r.userPhone]) {
+          merged[r.userPhone] = {
+            phone: r.userPhone,
+            name: "",
+            refCode: "",
+            invitedBy: null,
+            walletBalance: 0,
+            affCommission: 0,
+            referrals: [],
+            transactions: []
+          };
+        }
+      });
+
+      const allUsers = Object.values(merged).filter(u => u && u.phone);
+      const users = allUsers.filter(u => {
+        if (!q) return true;
+        return (
+          String(u.name || "").toLowerCase().includes(q) ||
+          String(u.phone).toLowerCase().includes(q) ||
+          String(u.refCode || "").toLowerCase().includes(q) ||
+          String(u.invitedBy || "").toLowerCase().includes(q)
+        );
+      });
+      const totalBal = users.reduce((s, u) => s + Number(u.walletBalance || 0), 0);
+      const totalAff = users.reduce((s, u) => s + Number(u.affCommission || 0), 0);
+      if (summary) {
+        summary.textContent = `Total Users: ${users.length} • Wallets: ETB ${totalBal.toLocaleString()} • Commissions: ETB ${totalAff.toLocaleString()}`;
+      }
       if (!users.length) {
         box.innerHTML = `<p class="empty-state">No registered users found yet.</p>`;
         return;
       }
-      box.innerHTML = users.map((u, idx) => `
-        <div class="admin-req-card">
-          <div class="admin-req-top">
-            <strong>${idx + 1}. ${escapeAttr(u.name || "No name entered")}</strong>
-            <span class="aff-status active">${escapeAttr(u.phone)}</span>
+      box.innerHTML = users.map((u, idx) => {
+        const displayName = u.name && String(u.name).trim() ? u.name : "No name entered";
+        const refCount = (u.referrals || []).length;
+        const txCount = (u.transactions || []).length;
+        return `
+          <div class="admin-req-card">
+            <div class="admin-req-top">
+              <strong>${idx + 1}. ${escapeAttr(displayName)}</strong>
+              <span class="aff-status active">${escapeAttr(u.phone)}</span>
+            </div>
+            <div>Wallet: <strong>ETB ${Number(u.walletBalance || 0).toLocaleString()}</strong> • Commission: <strong>ETB ${Number(u.affCommission || 0).toLocaleString()}</strong></div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Code: <strong>${escapeAttr(u.refCode || "NO-CODE")}</strong> • Invited by: <strong>${escapeAttr(u.invitedBy || "Direct")}</strong> • Referrals: ${refCount} • Tx: ${txCount}</div>
           </div>
-          <div>Wallet: <strong>ETB ${Number(u.walletBalance || 0).toLocaleString()}</strong> • Commission: <strong>ETB ${Number(u.affCommission || 0).toLocaleString()}</strong></div>
-          <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Code: <strong>${escapeAttr(u.refCode || "NO-CODE")}</strong> • Invited by: <strong>${escapeAttr(u.invitedBy || "Direct")}</strong> • Referrals: ${(u.referrals || []).length} • Tx: ${(u.transactions || []).length}</div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function renderAdminRequests() {
@@ -1940,7 +2422,7 @@
         }
       }
       await upsertRequestToSupabase(req);
-      saveState(); renderHeader(); if (isLoggedIn) renderProfileHub(); renderAdminRequests();
+      saveState(); renderHeader(); if (isLoggedIn) { renderProfileHub(); if (typeof avUpdateBalanceUI === 'function') avUpdateBalanceUI(); } renderAdminRequests();
       showToast(`${reqId} ${decision} & synced`);
     }
 
@@ -2033,6 +2515,36 @@
       return `251${clean.slice(0, 1)}****${clean.slice(-2)}`;
     }
 
+    async function fetchRemoteUserByPhone(phoneKey) {
+      if (!supabaseClient) return null;
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_CONFIG.usersTable)
+          .select("*")
+          .eq("phone", phoneKey)
+          .maybeSingle();
+        if (error || !data) return null;
+        const local = state.users[phoneKey] || {};
+        const merged = {
+          phone: data.phone,
+          name: data.full_name || data.name || local.name || "",
+          password: data.password || local.password || "",
+          refCode: data.ref_code || local.refCode || ("HAGERE" + phoneKey.replace(/\D/g, "").slice(-4)),
+          invitedBy: data.invited_by ?? local.invitedBy ?? null,
+          walletBalance: Number(data.wallet_balance ?? local.walletBalance ?? 0),
+          affCommission: Number(data.aff_commission ?? local.affCommission ?? 0),
+          firstDepositBonusClaimed: Boolean(data.first_deposit_bonus_claimed ?? local.firstDepositBonusClaimed),
+          referrals: Array.isArray(local.referrals) ? local.referrals : [],
+          transactions: Array.isArray(local.transactions) ? local.transactions : []
+        };
+        state.users[phoneKey] = merged;
+        saveState();
+        return merged;
+      } catch (e) {
+        return null;
+      }
+    }
+
     async function submitAuth(e) {
       e.preventDefault();
       const rawPhone = document.getElementById("phoneInput").value.trim().replace(/\D/g, "");
@@ -2042,9 +2554,17 @@
       const enteredRef = (document.getElementById("authRefCodeInput").value || incomingRefCode || "").trim().toUpperCase();
 
       if (authMode === "login") {
-        const existingUser = state.users[phoneKey];
+        let existingUser = await fetchRemoteUserByPhone(phoneKey);
+        if (!existingUser) existingUser = state.users[phoneKey];
         if (!existingUser) { showToast("Account not found. Please register first."); return; }
-        if (existingUser.password !== password) { showToast("Wrong password! Enter your original password."); return; }
+        if (existingUser.password && existingUser.password !== password) {
+          showToast("Wrong password! Enter your original password.");
+          return;
+        }
+        if (!existingUser.password) {
+          existingUser.password = password;
+          await syncUserToSupabase(existingUser);
+        }
         state.currentUserPhone = phoneKey; isLoggedIn = true; saveState(); renderHeader(); closeAuth();
         document.getElementById("passwordInput").value = "";
         showToast("Signed in: " + phoneKey);
@@ -2052,7 +2572,8 @@
         return;
       }
 
-      if (state.users[phoneKey]) {
+      const remoteDup = await fetchRemoteUserByPhone(phoneKey);
+      if (remoteDup || state.users[phoneKey]) {
         showToast("Phone already registered. Please Login with original password.");
         switchAuthTab("login");
         return;
@@ -2074,7 +2595,7 @@
       await syncUserToSupabase(newUser);
       state.currentUserPhone = phoneKey; isLoggedIn = true; saveState(); renderHeader(); closeAuth();
       document.getElementById("passwordInput").value = "";
-      showToast("Registered: " + phoneKey);
+      showToast("Registered & saved to Supabase: " + phoneKey);
       if (pendingPage === "profile" || authMode === "register") { pendingPage = null; switchPage("profile"); }
     }
 
@@ -2091,48 +2612,691 @@
       window.toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
     }
 
-    // Global Cashback Timer (UTC midnight sync)
-    let cashbackTargetMs = getNextUtcMidnightMs();
-    function getNextUtcMidnightMs(nowMs = Date.now()) {
-      const d = new Date(nowMs);
-      return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, 0, 0, 0, 0);
+    /* =========================================================
+       EMBEDDED AVIATOR ENGINE (SYNCED WITH HAGERE.BET WALLET)
+    ========================================================= */
+    const AV_WAIT_DURATION_MS = 5000;
+    const AV_CRASH_PAUSE_MS = 3200;
+    const AV_GROWTH_RATE = 0.088;
+    const AV_RETURN_HOME_MULT = 1.19;
+
+    let avActive = false;
+    let avLoopRunning = false;
+    const avPanels = [
+      { id: 0, mode: "bet", state: "idle", amount: 100.00, betPlacedForRound: -1, cashedOut: false, cashOutMult: null },
+      { id: 1, mode: "bet", state: "idle", amount: 200.00, betPlacedForRound: -1, cashedOut: false, cashOutMult: null }
+    ];
+    let avHistoryMultipliers = [8.64, 1.46, 2.99, 1.38, 1.48, 2.11, 4.16, 13.68];
+    let avSimulatedBets = [];
+    let avLastRecordedRoundId = -1;
+    let avActiveFeedTab = "all";
+    let avCurrentRoundInfo = null;
+    let avLastPhase = "";
+    let avLastFeedUpdate = 0;
+    let avLastPlayerRandomize = 0;
+
+    function openAviatorGame() {
+      switchPage("aviator");
+      avActive = true;
+      avResizeCanvas();
+      avRenderHistory();
+      avUpdateBalanceUI();
+      avRandomizeLiveCount();
+      if (!avLoopRunning) {
+        avLoopRunning = true;
+        requestAnimationFrame(avGameLoop);
+      }
     }
+
+    function closeAviatorGame() {
+      avActive = false;
+      renderHeader();
+      switchPage("games");
+    }
+
+    function avFormatETB(num) {
+      return Number(num || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function avGetBalance() {
+      const user = getCurrentUser();
+      return user ? Number(user.walletBalance || 0) : 0;
+    }
+
+    function avSetBalance(newBal) {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.walletBalance = Math.max(0, Math.round(Number(newBal) * 100) / 100);
+      saveState();
+      renderHeader();
+      avUpdateBalanceUI();
+      syncUserToSupabase(user);
+    }
+
+    function avUpdateBalanceUI() {
+      const el = document.getElementById("av-user-balance");
+      if (el) el.textContent = avFormatETB(avGetBalance());
+    }
+
+    function avMulberry32(seed) {
+      let t = seed + 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    function avGetCrashPointForRound(roundId) {
+      const r = avMulberry32(roundId * 2654435761);
+      if (r < 0.04) return 1.00;
+      const raw = 0.96 / (1 - r);
+      return Math.min(Math.max(1.01, Math.floor(raw * 100) / 100), 100.00);
+    }
+
+    function avGetFlightDurationMs(crashPoint) {
+      if (crashPoint <= 1.00) return 150;
+      return (Math.log(crashPoint) / AV_GROWTH_RATE) * 1000;
+    }
+
+    function avGetRoundInfoFromUTC(nowMs) {
+      const epochStart = 1735689600000;
+      const elapsedTotal = Math.max(0, nowMs - epochStart);
+      const SLOT_MS = 22000;
+      const roundId = Math.floor(elapsedTotal / SLOT_MS);
+      const timeInSlot = elapsedTotal % SLOT_MS;
+      const crashPoint = avGetCrashPointForRound(roundId);
+      const rawFlightMs = avGetFlightDurationMs(crashPoint);
+      const maxFlightMs = SLOT_MS - AV_WAIT_DURATION_MS - AV_CRASH_PAUSE_MS;
+      const flightMs = Math.min(rawFlightMs, maxFlightMs);
+      const effectiveCrashPoint = Math.floor(Math.exp(AV_GROWTH_RATE * (flightMs / 1000)) * 100) / 100;
+
+      if (timeInSlot < AV_WAIT_DURATION_MS) {
+        return { roundId, phase: "waiting", waitRemainingMs: AV_WAIT_DURATION_MS - timeInSlot, multiplier: 1.00, crashPoint: effectiveCrashPoint };
+      } else if (timeInSlot < AV_WAIT_DURATION_MS + flightMs) {
+        const flyTimeSec = (timeInSlot - AV_WAIT_DURATION_MS) / 1000;
+        const mult = Math.exp(AV_GROWTH_RATE * flyTimeSec);
+        return { roundId, phase: "flying", waitRemainingMs: 0, multiplier: Math.min(mult, effectiveCrashPoint), crashPoint: effectiveCrashPoint, flyTimeSec };
+      } else {
+        const crashElapsedMs = timeInSlot - (AV_WAIT_DURATION_MS + flightMs);
+        return { roundId, phase: "crashed", waitRemainingMs: 0, multiplier: effectiveCrashPoint, crashPoint: effectiveCrashPoint, crashElapsedMs };
+      }
+    }
+
+    function avResizeCanvas() {
+      const canvas = document.getElementById("av-game-canvas");
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", () => { if (avActive) avResizeCanvas(); });
+
+    function avDrawRedPlane(ctx, x, y, angleRad, scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angleRad);
+      ctx.scale(scale, scale);
+      ctx.shadowColor = "rgba(229, 5, 57, 0.8)";
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = "#e50539";
+      ctx.beginPath();
+      ctx.moveTo(-26, 3);
+      ctx.quadraticCurveTo(-10, -10, 14, -5);
+      ctx.lineTo(26, 0);
+      ctx.lineTo(14, 6);
+      ctx.lineTo(-18, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ff1e56";
+      ctx.beginPath();
+      ctx.moveTo(-6, -5);
+      ctx.quadraticCurveTo(2, -14, 10, -5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ff2d55";
+      ctx.beginPath();
+      ctx.moveTo(-8, -4);
+      ctx.lineTo(6, -17);
+      ctx.lineTo(13, -14);
+      ctx.lineTo(4, -3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-20, 2);
+      ctx.lineTo(-30, -10);
+      ctx.lineTo(-24, -11);
+      ctx.lineTo(-12, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#1a0308";
+      ctx.beginPath();
+      ctx.ellipse(2, -2, 5, 2.5, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.lineWidth = 2;
+      const propH = 8 + Math.sin(Date.now() * 0.09) * 6;
+      ctx.beginPath();
+      ctx.moveTo(27, -propH);
+      ctx.lineTo(27, propH);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function avDrawFlightScene(info) {
+      const canvas = document.getElementById("av-game-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const home = { x: 44, y: h - 26, angle: -0.12 };
+      if (info.phase === "waiting") {
+        avDrawRedPlane(ctx, home.x, home.y, home.angle, 0.95);
+        return;
+      }
+      if (info.phase === "flying") {
+        const progress = Math.min(1, info.flyTimeSec / 6.5);
+        const startX = 14, startY = h - 16;
+        const targetX = startX + (w * 0.78) * (1 - Math.exp(-progress * 2.0));
+        const floatY = Math.sin(Date.now() * 0.004) * 5;
+        const targetY = startY - (h * 0.64) * (1 - Math.exp(-progress * 1.8)) + floatY;
+        const cpX = targetX * 0.55, cpY = startY;
+        const grad = ctx.createLinearGradient(0, targetY, 0, startY);
+        grad.addColorStop(0, "rgba(229, 5, 57, 0.45)");
+        grad.addColorStop(1, "rgba(229, 5, 57, 0.04)");
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(cpX, cpY, targetX, targetY);
+        ctx.lineTo(targetX, startY);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(cpX, cpY, targetX, targetY);
+        ctx.strokeStyle = "#e50539";
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.stroke();
+        avDrawRedPlane(ctx, targetX, targetY, -0.25, 1);
+      }
+      if (info.phase === "crashed") {
+        const t = info.crashElapsedMs / 1000;
+        const returnedHome = info.crashPoint < AV_RETURN_HOME_MULT;
+        if (returnedHome) {
+          const p = Math.min(1, t / 0.8);
+          const peakX = w * 0.35, peakY = h * 0.45, inv = 1 - p;
+          const bx = inv * inv * home.x + 2 * inv * p * peakX + p * p * home.x;
+          const by = inv * inv * home.y + 2 * inv * p * peakY + p * p * home.y;
+          ctx.beginPath();
+          ctx.moveTo(home.x, home.y);
+          ctx.quadraticCurveTo(peakX, peakY, home.x, home.y);
+          ctx.strokeStyle = "rgba(229, 5, 57, 0.5)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          avDrawRedPlane(ctx, bx, by, p < 0.5 ? -0.5 : 0.3, 0.95 - p * 0.15);
+        } else {
+          const flyAwayX = w * 0.72 + t * 520;
+          const flyAwayY = h * 0.34 - t * 260;
+          if (flyAwayX < w + 90 && flyAwayY > -90) avDrawRedPlane(ctx, flyAwayX, flyAwayY, -0.5, 1);
+        }
+      }
+    }
+
+    function avRenderHistory() {
+      const container = document.getElementById("av-history-bar");
+      if (!container) return;
+      container.innerHTML = avHistoryMultipliers.slice(0, 14).map(m => {
+        let cls = "av-hist-blue";
+        if (m >= 10) cls = "av-hist-pink";
+        else if (m >= 2) cls = "av-hist-purple";
+        return `<span class="av-hist-pill ${cls}">${m.toFixed(2)}x</span>`;
+      }).join("");
+    }
+
+    function avShowCashOutToast(multiplier, winAmount) {
+      const container = document.getElementById("av-toast-container");
+      if (!container) return;
+      while (container.children.length >= 2) container.removeChild(container.firstChild);
+      const toast = document.createElement("div");
+      toast.className = "av-toast";
+      toast.innerHTML = `
+        <div style="display:flex;flex-direction:column;line-height:1.15;">
+          <span style="font-size:11px;color:#c7d6c7;">You have cashed out!</span>
+          <span style="font-size:14px;font-weight:900;color:#fff;">${multiplier.toFixed(2)}x</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="av-toast-win">
+            <div style="font-size:9px;color:#eaffdc;">★ Win ETB ★</div>
+            <div>${avFormatETB(winAmount)}</div>
+          </div>
+          <button type="button" style="background:none;border:none;color:#8a9e8a;font-size:12px;cursor:pointer;" onclick="this.parentElement.parentElement.remove()">✕</button>
+        </div>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => { if (toast.parentElement) toast.remove(); }, 4000);
+    }
+
+    function avSetPanelMode(idx, mode) {
+      avPanels[idx].mode = mode;
+      document.getElementById(`av-p${idx}-mode-bet`).classList.toggle("active", mode === "bet");
+      document.getElementById(`av-p${idx}-mode-auto`).classList.toggle("active", mode === "auto");
+      document.getElementById(`av-p${idx}-auto-row`).classList.toggle("av-hidden", mode !== "auto");
+    }
+
+    function avAdjustBet(idx, delta) {
+      if (avPanels[idx].state !== "idle") return;
+      const input = document.getElementById(`av-p${idx}-amount`);
+      let val = Math.max(10, (parseFloat(input.value) || 0) + delta);
+      input.value = val.toFixed(2);
+      avPanels[idx].amount = val;
+      if (avCurrentRoundInfo) avUpdatePanelButtonUI(idx, avCurrentRoundInfo);
+    }
+
+    function avSetBetAmount(idx, amount) {
+      if (avPanels[idx].state !== "idle") return;
+      document.getElementById(`av-p${idx}-amount`).value = amount.toFixed(2);
+      avPanels[idx].amount = amount;
+      if (avCurrentRoundInfo) avUpdatePanelButtonUI(idx, avCurrentRoundInfo);
+    }
+
+    function avFormatBetInput(idx) {
+      const input = document.getElementById(`av-p${idx}-amount`);
+      const val = Math.max(10, parseFloat(input.value) || 100);
+      input.value = val.toFixed(2);
+      avPanels[idx].amount = val;
+      if (avCurrentRoundInfo) avUpdatePanelButtonUI(idx, avCurrentRoundInfo);
+    }
+
+    function avHandlePanelAction(idx) {
+      const p = avPanels[idx];
+      const info = avCurrentRoundInfo;
+      if (!info) return;
+      const curBal = avGetBalance();
+
+      if (p.state === "idle") {
+        if (curBal < p.amount) {
+          showToast("Insufficient balance — Please deposit first");
+          openWalletModal("deposit");
+          return;
+        }
+        avSetBalance(curBal - p.amount);
+        if (info.phase === "waiting") {
+          p.state = "active";
+          p.betPlacedForRound = info.roundId;
+          p.cashedOut = false;
+          p.cashOutMult = null;
+        } else {
+          p.state = "queued";
+          p.betPlacedForRound = info.roundId + 1;
+          p.cashedOut = false;
+          p.cashOutMult = null;
+        }
+      } else if (p.state === "queued" || (p.state === "active" && info.phase === "waiting")) {
+        avSetBalance(curBal + p.amount);
+        p.state = "idle";
+        p.betPlacedForRound = -1;
+        p.cashOutMult = null;
+      } else if (p.state === "active" && info.phase === "flying") {
+        avCashOutPanel(idx, info.multiplier);
+      }
+      avUpdatePanelButtonUI(idx, info);
+      avRenderBetsFeed(info);
+    }
+
+    function avCashOutPanel(idx, mult) {
+      const p = avPanels[idx];
+      if (p.state !== "active" || p.cashedOut) return;
+      p.cashedOut = true;
+      p.cashOutMult = mult;
+      p.state = "idle";
+      const win = Math.round(p.amount * mult * 100) / 100;
+      avSetBalance(avGetBalance() + win);
+      avShowCashOutToast(mult, win);
+      if (avCurrentRoundInfo) avRenderBetsFeed(avCurrentRoundInfo);
+    }
+
+    function avUpdatePanelButtonUI(idx, info) {
+      const p = avPanels[idx];
+      const btn = document.getElementById(`av-p${idx}-action-btn`);
+      const title = document.getElementById(`av-p${idx}-btn-title`);
+      const sub = document.getElementById(`av-p${idx}-btn-sub`);
+      if (!btn || !title || !sub) return;
+      btn.classList.remove("btn-bet", "btn-cancel", "btn-cashout");
+
+      if (p.state === "active" && info.phase === "flying") {
+        btn.classList.add("btn-cashout");
+        title.textContent = "Cash Out";
+        sub.textContent = `${avFormatETB(p.amount * info.multiplier)} ETB`;
+      } else if (p.state === "queued" || (p.state === "active" && info.phase === "waiting")) {
+        btn.classList.add("btn-cancel");
+        title.textContent = "Cancel";
+        sub.textContent = "Waiting for next round";
+      } else {
+        btn.classList.add("btn-bet");
+        title.textContent = "Bet";
+        sub.textContent = `${avFormatETB(p.amount)} ETB`;
+      }
+    }
+
+    function avRandomAvatarColor() {
+      return ["#10b981", "#f59e0b", "#0ea5e9", "#8b5cf6", "#f43f5e"][Math.floor(Math.random() * 5)];
+    }
+
+    function avGenerateSimulatedBets() {
+      avSimulatedBets = [];
+      const letters = "abcdefghijklmnopqrstuvwxyz";
+      const count = 8 + Math.floor(Math.random() * 7);
+      for (let i = 0; i < count; i++) {
+        avSimulatedBets.push({
+          name: `${letters[Math.floor(Math.random() * letters.length)]}***${Math.floor(Math.random() * 10)}`,
+          bet: [50, 100, 200, 500, 1000, 2000][Math.floor(Math.random() * 6)],
+          targetX: Number((1.1 + Math.random() * 4.5).toFixed(2)),
+          color: avRandomAvatarColor()
+        });
+      }
+    }
+
+    function avGetUserDisplayName(user) {
+      if (user && user.name && String(user.name).trim()) {
+        return String(user.name).trim().split(/\s+/)[0];
+      }
+      const digits = String(user?.phone || "").replace(/\D/g, "");
+      if (digits.length >= 4) return `u***${digits.slice(-2)}`;
+      return "Player";
+    }
+
+    function avGetRealUserRows(info) {
+      const rows = [];
+      const currentUser = getCurrentUser();
+      const currentPhone = currentUser?.phone || "";
+
+      avPanels.forEach((p, idx) => {
+        const placedForCurrent = p.betPlacedForRound === info?.roundId;
+        const isQueuedNext = p.state === "queued";
+        const isActiveNow = p.state === "active" && placedForCurrent;
+        const isCashedNow = p.cashedOut && placedForCurrent;
+
+        if (!isQueuedNext && !isActiveNow && !isCashedNow) return;
+
+        const hasCashed = Boolean(p.cashedOut);
+        const cashMult = Number(p.cashOutMult || (info && info.multiplier) || 1);
+        const winAmt = hasCashed ? Math.round(p.amount * cashMult * 100) / 100 : 0;
+
+        rows.push({
+          id: `you-p${idx}`,
+          isYou: true,
+          name: `YOU (P${idx + 1})`,
+          bet: Number(p.amount || 0),
+          targetX: cashMult,
+          hasCashed,
+          isQueued: isQueuedNext,
+          winAmt,
+          color: "#e50539"
+        });
+      });
+
+      const allUsers = Object.values(state.users || {});
+      const roundId = Number(info?.roundId || 0);
+
+      allUsers.forEach((u, uIdx) => {
+        if (!u || !u.phone || u.phone === currentPhone) return;
+        const seed = roundId * 97 + (uIdx + 1) * 31;
+        const r1 = avMulberry32(seed);
+        const r2 = avMulberry32(seed + 13);
+        const r3 = avMulberry32(seed + 29);
+
+        if (r1 < 0.35) return;
+
+        const betChoices = [50, 100, 200, 300, 500, 1000];
+        const bet = betChoices[Math.floor(r2 * betChoices.length)];
+        const targetX = Number((1.15 + r3 * 4.2).toFixed(2));
+        const hasCashed = Boolean(info && info.phase !== "waiting" && info.multiplier >= targetX);
+
+        rows.push({
+          id: `user-${u.phone}`,
+          isYou: false,
+          isRealUser: true,
+          name: avGetUserDisplayName(u),
+          bet,
+          targetX,
+          hasCashed,
+          isQueued: false,
+          winAmt: hasCashed ? bet * targetX : 0,
+          color: "#0ea5e9"
+        });
+      });
+
+      return rows;
+    }
+
+    function avRandomizeLiveCount() {
+      const cnt = document.getElementById("av-live-player-count");
+      const stack = document.getElementById("av-avatar-stack");
+      const registeredCount = Object.keys(state.users || {}).length;
+      const myActivePanels = avPanels.filter(p => p.state === "active" || p.state === "queued" || p.cashedOut).length;
+
+      if (cnt) {
+        const baseRandom = 120 + Math.floor(Math.random() * 120);
+        cnt.textContent = baseRandom + registeredCount + myActivePanels;
+      }
+      if (stack) {
+        const letters = ["E", "M", "A", "K", "S", "T", "Y"];
+        stack.innerHTML = [0, 1, 2].map(() =>
+          `<div class="av-avatar" style="background:${avRandomAvatarColor()}">${letters[Math.floor(Math.random() * letters.length)]}</div>`
+        ).join("");
+      }
+    }
+
+    function avSwitchFeedTab(tab) {
+      avActiveFeedTab = tab;
+      ["all", "previous", "top"].forEach(t => {
+        const el = document.getElementById(`av-tab-${t}`);
+        if (el) el.classList.toggle("active", t === tab);
+      });
+      if (avCurrentRoundInfo) avRenderBetsFeed(avCurrentRoundInfo);
+    }
+
+    function avRenderBetsFeed(info) {
+      const list = document.getElementById("av-bets-feed-list");
+      if (!list) return;
+
+      const userRows = avGetRealUserRows(info);
+      const simRows = avSimulatedBets.map((b, i) => {
+        const hasCashed = Boolean(info && info.phase !== "waiting" && info.multiplier >= b.targetX);
+        return {
+          id: `sim-${i}`,
+          isYou: false,
+          isRealUser: false,
+          name: b.name,
+          bet: b.bet,
+          targetX: b.targetX,
+          hasCashed,
+          isQueued: false,
+          winAmt: hasCashed ? b.bet * b.targetX : 0,
+          color: b.color
+        };
+      });
+
+      let combined = [...userRows, ...simRows];
+      if (avActiveFeedTab === "top") {
+        combined = [...combined].sort((a, b) => (b.winAmt || b.bet) - (a.winAmt || a.bet));
+      }
+
+      let cashedCount = 0;
+      let totalWin = 0;
+
+      list.innerHTML = combined.map(b => {
+        if (b.hasCashed) {
+          cashedCount++;
+          totalWin += Number(b.winAmt || 0);
+        }
+
+        const badge = b.isYou
+          ? `<span style="margin-left:4px;font-size:9px;padding:1px 5px;border-radius:999px;background:#e50539;color:#fff;font-weight:800;">YOU</span>`
+          : (b.isRealUser
+            ? `<span style="margin-left:4px;font-size:8.5px;padding:1px 4px;border-radius:999px;background:#0f2942;color:#38bdf8;font-weight:700;">USER</span>`
+            : "");
+
+        let multCell = `<span style="color:#555;">-</span>`;
+        if (b.isQueued && (!info || info.phase === "flying")) {
+          multCell = `<span style="font-size:9.5px;color:#f59e0b;font-weight:700;">NEXT</span>`;
+        } else if (b.hasCashed) {
+          multCell = `<span style="font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:4px;background:#142914;color:#3ce016;">${Number(b.targetX).toFixed(2)}x</span>`;
+        }
+
+        const winCell = b.hasCashed ? avFormatETB(b.winAmt) : "";
+
+        return `
+          <div class="av-feed-row ${b.hasCashed ? "cashed" : ""}" style="${b.isYou ? "border-left:3px solid #e50539;background:rgba(229,5,57,0.12);" : ""}">
+            <div style="display:flex;align-items:center;gap:6px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              <div style="width:16px;height:16px;border-radius:999px;background:${b.color};display:grid;place-items:center;font-size:8px;font-weight:800;color:#fff;flex-shrink:0;">${b.name[0].toUpperCase()}</div>
+              <span>${escapeAttr(b.name)}</span>${badge}
+            </div>
+            <div style="text-align:right;font-weight:700;color:#fff;">${avFormatETB(b.bet)}</div>
+            <div style="text-align:center;">${multCell}</div>
+            <div style="text-align:right;font-weight:800;color:#3ce016;">${winCell}</div>
+          </div>
+        `;
+      }).join("");
+
+      const totalCount = combined.length;
+      document.getElementById("av-feed-bet-count").textContent = `${cashedCount}/${totalCount} Bets`;
+      document.getElementById("av-feed-total-win").textContent = avFormatETB(totalWin);
+      document.getElementById("av-feed-progress-bar").style.width = `${Math.min(100, (cashedCount / Math.max(1, totalCount)) * 100)}%`;
+    }
+
+    function avGameLoop() {
+      if (!avActive) { avLoopRunning = false; return; }
+      const now = Date.now();
+      const info = avGetRoundInfoFromUTC(now);
+      avCurrentRoundInfo = info;
+
+      if (info.roundId !== avLastRecordedRoundId) {
+        avLastRecordedRoundId = info.roundId;
+        avGenerateSimulatedBets();
+        avPanels.forEach(p => {
+          if (p.state === "queued") {
+            p.state = "active";
+            p.betPlacedForRound = info.roundId;
+            p.cashedOut = false;
+            p.cashOutMult = null;
+          }
+        });
+      }
+
+      if (info.phase === "crashed" && avLastPhase === "flying") {
+        avHistoryMultipliers.unshift(info.crashPoint);
+        if (avHistoryMultipliers.length > 20) avHistoryMultipliers.pop();
+        avRenderHistory();
+        avPanels.forEach(p => { if (p.state === "active") p.state = "idle"; });
+      }
+
+      if (info.phase === "flying") {
+        avPanels.forEach((p, idx) => {
+          if (p.state === "active" && p.mode === "auto") {
+            const target = parseFloat(document.getElementById(`av-p${idx}-auto-mult`).value) || 2.00;
+            if (info.multiplier >= target) avCashOutPanel(idx, target);
+          }
+        });
+      }
+
+      if (now - avLastPlayerRandomize > 4000) {
+        avLastPlayerRandomize = now;
+        avRandomizeLiveCount();
+      }
+
+      const wEl = document.getElementById("av-phase-waiting");
+      const fEl = document.getElementById("av-phase-flying");
+      const cEl = document.getElementById("av-phase-crashed");
+      const aura = document.getElementById("av-stage-aura");
+
+      if (info.phase === "waiting") {
+        wEl.classList.remove("av-hidden"); fEl.classList.add("av-hidden"); cEl.classList.add("av-hidden");
+        aura.style.opacity = "0";
+        document.getElementById("av-wait-progress").style.width = `${Math.max(0, (info.waitRemainingMs / AV_WAIT_DURATION_MS) * 100)}%`;
+        document.getElementById("av-wait-text").textContent = `WAITING FOR NEXT ROUND (${(info.waitRemainingMs / 1000).toFixed(1)}s)`;
+      } else if (info.phase === "flying") {
+        wEl.classList.add("av-hidden"); fEl.classList.remove("av-hidden"); cEl.classList.add("av-hidden");
+        document.getElementById("av-multiplier-display").textContent = `${info.multiplier.toFixed(2)}x`;
+        aura.style.opacity = "0.45";
+        aura.style.background = info.multiplier >= 10 ? "#f050b8" : (info.multiplier >= 2 ? "#7b2cbf" : "#0096c7");
+      } else {
+        wEl.classList.add("av-hidden"); fEl.classList.add("av-hidden"); cEl.classList.remove("av-hidden");
+        document.getElementById("av-crash-multiplier-display").textContent = `${info.crashPoint.toFixed(2)}x`;
+        aura.style.opacity = "0.35";
+        aura.style.background = "#e50539";
+      }
+
+      avDrawFlightScene(info);
+      avUpdatePanelButtonUI(0, info);
+      avUpdatePanelButtonUI(1, info);
+      if (now - avLastFeedUpdate > 250) { avLastFeedUpdate = now; avRenderBetsFeed(info); }
+      avLastPhase = info.phase;
+      requestAnimationFrame(avGameLoop);
+    }
+
+    // Global Cashback Timer (Fixed daily reset at 06:00 EAT / 03:00 UTC, no manual restart)
+    let globalNowOffsetMs = 0;
+    const DAILY_RESET_UTC_HOUR = 3; // 03:00 UTC = 06:00 EAT (12:00 AM Ethiopian local time)
+
+    function getNextGlobalCashbackTargetMs(nowMs) {
+      const d = new Date(nowMs);
+      let target = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), DAILY_RESET_UTC_HOUR, 0, 0, 0);
+      if (target <= nowMs) {
+        target += 24 * 3600 * 1000;
+      }
+      return target;
+    }
+
     async function syncGlobalCashbackTimer() {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3500);
-        const res = await fetch("https://worldtimeapi.org/api/timezone/Etc/UTC", { cache: "no-store", signal: controller.signal });
+        const timeoutId = setTimeout(() => controller.abort(), 3000);
+        const res = await fetch("https://timeapi.io/api/time/current/zone?timeZone=UTC", { cache: "no-store", signal: controller.signal });
         clearTimeout(timeoutId);
         if (!res.ok) return;
         const data = await res.json();
-        const serverMs = data.unixtime ? data.unixtime * 1000 : Date.parse(data.utc_datetime);
-        if (Number.isFinite(serverMs)) cashbackTargetMs = getNextUtcMidnightMs(serverMs);
+        const parsed = Date.parse(data.dateTime || "");
+        if (Number.isFinite(parsed)) {
+          globalNowOffsetMs = parsed - Date.now();
+      
+        }
       } catch (e) {}
     }
+
     function renderCashbackTimer() {
       const timerEl = document.getElementById("timer");
       if (!timerEl) return;
-      let diffSec = Math.floor((cashbackTargetMs - Date.now()) / 1000);
-      if (diffSec <= 0) {
-        cashbackTargetMs = getNextUtcMidnightMs(Date.now() + 1000);
-        diffSec = Math.floor((cashbackTargetMs - Date.now()) / 1000);
-      }
+      const nowGlobalMs = Date.now() + globalNowOffsetMs;
+      const targetMs = getNextGlobalCashbackTargetMs(nowGlobalMs);
+      const diffSec = Math.max(0, Math.floor((targetMs - nowGlobalMs) / 1000));
       const h = String(Math.floor(diffSec / 3600)).padStart(2, "0");
       const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
       const s = String(diffSec % 60).padStart(2, "0");
       timerEl.textContent = `${h}h : ${m}m : ${s}s`;
     }
-
-    detectReferralFromUrl();
-    renderHeader();
-    renderPromoUI();
-    renderGames();
     renderCashbackTimer();
     syncGlobalCashbackTimer();
     setInterval(renderCashbackTimer, 1000);
     setInterval(syncGlobalCashbackTimer, 60000);
+    detectReferralFromUrl();
+    renderHeader();
+    renderPromoUI();
+    renderGames();
+    if (isLoggedIn) {
+      renderProfileHub();
+    }
     fetchGamesFromSupabase();
     fetchRequestsFromSupabase();
+    fetchPromoFromSupabase();
     subscribeRealtime();
   </script>
 </body>
