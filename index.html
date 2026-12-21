@@ -1517,7 +1517,7 @@
 
     function shareReferral(platform) {
       const link = encodeURIComponent(document.getElementById("refLinkInput").value);
-      const text = encodeURIComponent("Join HAGERE.BET — First ETB 1,000 deposit = ETB 1,000 bonus!");
+      const text = encodeURIComponent("Join HAGERE.BET on Telegram — First ETB 1,000 deposit = ETB 1,000 bonus!");
       if (platform === "telegram") window.open(`https://t.me/share/url?url=${link}&text=${text}`, "_blank");
       else if (platform === "whatsapp") window.open(`https://wa.me/?text=${text}%20${link}`, "_blank");
     }
