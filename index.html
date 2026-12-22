@@ -1473,13 +1473,22 @@
     }
 
     async function upsertGameToSupabase(game) {
-      if (!supabaseClient || !game) return;
+      if (!supabaseClient || !game) return false;
       try {
-        await supabaseClient.from(SUPABASE_CONFIG.gamesTable).upsert({
+        const { error } = await supabaseClient.from(SUPABASE_CONFIG.gamesTable).upsert({
           id: game.id, name: game.name, cat: game.cat, provider: game.provider, bg: game.bg,
           updated_at: new Date().toISOString()
         }, { onConflict: "id" });
-      } catch (e) {}
+        if (error) {
+          console.error("Supabase games upsert error:", error);
+          showToast("Game sync error: " + (error.message || "check RLS"));
+          return false;
+        }
+        return true;
+      } catch (e) {
+        console.error("Supabase games exception:", e);
+        return false;
+      }
     }
 
     async function deleteGameFromSupabase(id) {
@@ -1490,19 +1499,42 @@
     }
 
     async function syncPromoToSupabase(promo) {
-      if (!supabaseClient || !promo) return;
+      if (!supabaseClient || !promo) return false;
+      const basePayload = {
+        id: "default",
+        enabled: Boolean(promo.enabled),
+        title: promo.title || "",
+        description: promo.description || "",
+        badge: promo.badge || "",
+        thumb_text: promo.thumbText || "",
+        updated_at: new Date().toISOString()
+      };
       try {
-        await supabaseClient.from(SUPABASE_CONFIG.promoTable).upsert({
-          id: "default",
-          enabled: Boolean(promo.enabled),
-          title: promo.title || "",
-          description: promo.description || "",
-          badge: promo.badge || "",
-          thumb_text: promo.thumbText || "",
-          image: promo.image || "",
-          updated_at: new Date().toISOString()
+        let { error } = await supabaseClient.from(SUPABASE_CONFIG.promoTable).upsert({
+          ...basePayload,
+          image: promo.image || ""
         }, { onConflict: "id" });
-      } catch (e) {}
+        if (error && promo.image && promo.image.startsWith("data:")) {
+          const retry = await supabaseClient.from(SUPABASE_CONFIG.promoTable).upsert({
+            ...basePayload,
+            image: ""
+          }, { onConflict: "id" });
+          error = retry.error;
+          if (!error) {
+            showToast("Promo text synced (use image URL for cross-device photo)");
+            return true;
+          }
+        }
+        if (error) {
+          console.error("Supabase promo upsert error:", error);
+          showToast("Promo sync error: " + (error.message || "check RLS"));
+          return false;
+        }
+        return true;
+      } catch (e) {
+        console.error("Supabase promo exception:", e);
+        return false;
+      }
     }
 
     async function fetchPromoFromSupabase() {
@@ -1529,16 +1561,36 @@
     }
 
     async function upsertRequestToSupabase(req) {
-      if (!supabaseClient || !req) return;
+      if (!supabaseClient || !req) return false;
+      const basePayload = {
+        id: req.id, user_phone: req.userPhone, type: req.type, method: req.method,
+        amount: Number(req.amount), account_phone: req.accountPhone,
+        to_account: req.toAccount || null, status: req.status, created_label: req.datetime
+      };
       try {
-        const payload = {
-          id: req.id, user_phone: req.userPhone, type: req.type, method: req.method,
-          amount: Number(req.amount), account_phone: req.accountPhone,
-          to_account: req.toAccount || null, status: req.status, created_label: req.datetime
-        };
+        const payload = { ...basePayload };
         if (req.screenshot) payload.screenshot_url = req.screenshot;
-        await supabaseClient.from(SUPABASE_CONFIG.requestsTable).upsert(payload, { onConflict: "id" });
-      } catch (e) {}
+        let { error } = await supabaseClient.from(SUPABASE_CONFIG.requestsTable).upsert(payload, { onConflict: "id" });
+        if (error && req.screenshot) {
+          console.warn("Request upsert with screenshot failed, retrying without screenshot_url:", error.message);
+          const retry = await supabaseClient.from(SUPABASE_CONFIG.requestsTable).upsert(basePayload, { onConflict: "id" });
+          error = retry.error;
+          if (!error) {
+            showToast("Request synced to Supabase (screenshot too large for DB)");
+            return true;
+          }
+        }
+        if (error) {
+          console.error("Supabase requests upsert error:", error);
+          showToast("Supabase sync warning: " + (error.message || "check RLS/table"));
+          return false;
+        }
+        return true;
+      } catch (e) {
+        console.error("Supabase requests exception:", e);
+        showToast("Network error syncing request to Supabase");
+        return false;
+      }
     }
 
     async function fetchGamesFromSupabase() {
@@ -2067,12 +2119,12 @@
         state.requests.unshift(reqItem);
         const txItem = { id: reqId, type: "DEPOSIT", method: walletMethod, amount, phone, datetime: nowStr, date: nowStr, status: "PENDING" };
         user.transactions.unshift(txItem);
-        await upsertRequestToSupabase(reqItem);
+        const synced = await upsertRequestToSupabase(reqItem);
         await recordTransactionToSupabase(user, txItem);
         saveState(); closeWalletModal(); renderProfileHub();
         if (adminUnlocked) renderAdminRequests();
         document.getElementById("walletPhoneInput").value = "";
-        showToast("Deposit request saved & sent to Admin");
+        showToast(synced ? "Deposit request synced to Supabase!" : "Saved locally — check Supabase RLS");
       } else {
         const totalAvailable = Number(user.walletBalance || 0) + Number(user.affCommission || 0);
         if (totalAvailable <= 0 || amount > totalAvailable) { showToast("ገንዘብ የላችሁም"); return; }
@@ -2108,13 +2160,13 @@
           deductedWallet, deductedAff
         };
         user.transactions.unshift(txItem);
-        await upsertRequestToSupabase(reqItem);
+        const synced = await upsertRequestToSupabase(reqItem);
         await recordTransactionToSupabase(user, txItem);
         await syncUserToSupabase(user);
         saveState(); closeWalletModal(); renderHeader(); renderProfileHub(); if (typeof avUpdateBalanceUI === 'function') avUpdateBalanceUI();
         if (adminUnlocked) renderAdminRequests();
         document.getElementById("walletPhoneInput").value = "";
-        showToast("Withdraw request submitted & balance deducted");
+        showToast(synced ? "Withdraw request synced to Supabase!" : "Saved locally — check Supabase RLS");
       }
     }
 
@@ -3265,10 +3317,10 @@
       requestAnimationFrame(avGameLoop);
     }
 
-    // Global Cashback Timer (UTC/EAT global time synced, resets daily at 06:00 EAT / 03:00 UTC + auto-credits 10% cashback once per day)
+    // Global Cashback Timer (UTC/EAT global time synced, resets daily at 00:00 EAT / 21:00 UTC + auto-credits 10% cashback once per day)
     const CASHBACK_STORAGE_KEY = "hagere_cashback_claims_v1";
     let globalNowOffsetMs = 0;
-    const DAILY_RESET_UTC_HOUR = 3; // 03:00 UTC = 06:00 EAT (Ethiopia night 6:00 / midnight)
+    const DAILY_RESET_UTC_HOUR = 21; // 21:00 UTC = 00:00 EAT (ከሌሊቱ 6 ሰዓት)
     let cashbackCreditInFlight = false;
 
     function loadCashbackClaims() {
@@ -3317,7 +3369,7 @@
           if (!res.ok) continue;
           const data = await res.json();
           const iso = data.utc_datetime || data.datetime || data.dateTime || "";
-          const parsed = Date.parse(iso);
+          const parsed = Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(iso) ? iso : iso + "Z");
           if (Number.isFinite(parsed)) {
             globalNowOffsetMs = parsed - Date.now();
             return;
@@ -3366,7 +3418,7 @@
         const txItem = {
           id: "CB-" + dayKey.replace(/-/g, "") + "-" + Date.now().toString().slice(-4),
           type: "CASHBACK",
-          method: "Sharp 06:00 EAT Deposit-Loss Cashback (10%)",
+          method: "Sharp 00:00 EAT Deposit-Loss Cashback (10%)",
           amount: cashbackAmount,
           phone: user.phone,
           datetime: nowStr,
@@ -3403,19 +3455,12 @@
       const s = String(diffSec % 60).padStart(2, "0");
       timerEl.textContent = `${h}h : ${m}m : ${s}s`;
 
-      // Sharp trigger at exactly 06:00:00 EAT (00:00:00 in UTC+3 shifted clock)
-      const eatDate = new Date(nowGlobalMs + 3 * 3600 * 1000);
+      // New EAT day (ከሌሊቱ 6 ሰዓት): run cashback, even if the tab was asleep at midnight
       const dayKey = getEatDayKey(nowGlobalMs);
-      if (
-        eatDate.getUTCHours() === 0 &&
-        eatDate.getUTCMinutes() === 0 &&
-        eatDate.getUTCSeconds() === 0 &&
-        lastCashbackTriggerDayKey !== dayKey
-      ) {
-        lastCashbackTriggerDayKey = dayKey;
+      if (lastCashbackTriggerDayKey && lastCashbackTriggerDayKey !== dayKey) {
         processDailyCashbackAtReset(nowGlobalMs);
       }
-    
+      lastCashbackTriggerDayKey = dayKey;
     }
 
     renderCashbackTimer();
