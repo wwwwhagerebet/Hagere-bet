@@ -809,6 +809,7 @@
         <button type="button" class="deposit-btn" onclick="openWalletModal('deposit')">↓ DEPOSIT</button>
         <button type="button" class="withdraw-btn" onclick="openWalletModal('withdraw')">↑ WITHDRAW</button>
       </div>
+      <a id="botLinkBtn" class="aff-share-btn tg" style="display:none;margin-top:10px;text-align:center;text-decoration:none;" target="_blank" rel="noopener">✈️ Telegram Bot</a>
     </div>
 
     <div class="card">
@@ -879,7 +880,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
         <div>
           <h3 style="font-size:16px;font-weight:900;">🛡️ Admin Panel</h3>
-          <p style="font-size:11px;color:#9ca3af;">Live Supabase Requests & Games/Banners Sync</p>
+          <p style="font-size:11px;color:#9ca3af;">Requests, Users, Games & Banners</p>
         </div>
         <button class="btn-login-head" onclick="lockAdmin()">HIDE & LOCK</button>
       </div>
@@ -889,6 +890,7 @@
         <button class="aff-subtab" id="admTabUsers" onclick="switchAdminTab('users')">Users</button>
         <button class="aff-subtab" id="admTabGames" onclick="switchAdminTab('games')">Games</button>
         <button class="aff-subtab" id="admTabPromo" onclick="switchAdminTab('promo')">Promo</button>
+        <button class="aff-subtab" id="admTabSettings" onclick="switchAdminTab('settings')">⚙️ Account</button>
       </div>
 
       <div id="admin-panel-requests">
@@ -907,10 +909,32 @@
         <div id="adminRequestsList"></div>
       </div>
 
+      <div id="admin-panel-settings" style="display:none;">
+        <div class="card">
+          <h4 style="font-size:14px;">🤖 Telegram Bot Link</h4>
+          <input type="text" id="setBotLink" class="text-input" placeholder="https://t.me/your_bot" />
+          <h4 style="font-size:14px;margin-top:10px;">Telebirr ዲፖዚት አካውንት</h4>
+          <input type="text" id="setTeleNumber" class="text-input" placeholder="ቁጥር" />
+          <input type="text" id="setTeleName" class="text-input" placeholder="ስም" />
+          <h4 style="font-size:14px;margin-top:10px;">CBE ዲፖዚት አካውንት</h4>
+          <input type="text" id="setCbeNumber" class="text-input" placeholder="ቁጥር" />
+          <input type="text" id="setCbeName" class="text-input" placeholder="ስም" />
+          <button type="button" class="deposit-btn" style="width:100%;margin-top:10px;" onclick="saveAppSettings()">Save</button>
+        </div>
+        <div class="card">
+          <h4 style="font-size:14px;">➕ ባንክ / ዋሌት አካውንት ጨምር</h4>
+          <select id="addAccMethod" class="text-input"></select>
+          <input type="text" id="addAccNumber" class="text-input" placeholder="የአካውንት / ስልክ ቁጥር" />
+          <input type="text" id="addAccName" class="text-input" placeholder="የአካውንቱ ባለቤት ስም" />
+          <button type="button" class="deposit-btn" style="width:100%;margin-top:10px;" onclick="addDepositAccount()">Add Account</button>
+          <div id="extraAccountsList" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
       <div id="admin-panel-users" style="display:none;">
         <div class="two-col" style="margin-bottom:10px;">
           <input type="text" id="adminUserSearch" class="search-input" placeholder="Search phone or ref code..." oninput="renderAdminUsers()" />
-          <button type="button" class="primary-btn" onclick="syncUsersFromSupabase()">↻ Sync Users</button>
+          <button type="button" class="primary-btn" onclick="syncUsersFromSupabase()">↻ Refresh</button>
         </div>
         <div id="adminUsersSummary" style="font-size:11.5px;color:#9ca3af;margin-bottom:8px;"></div>
         <div id="adminUsersList"></div>
@@ -940,6 +964,7 @@
             </select>
           </div>
           <input type="text" id="newGameBanner" class="text-input" placeholder="Banner Image URL or CSS gradient" />
+          <label style="font-size:11px;">📷 የጌም ፎቶ<input type="file" accept="image/*" onchange="pickGamePhoto(this, document.getElementById('newGameBanner'))" /></label>
           <button type="button" class="deposit-btn" onclick="addNewGameFromAdmin()">Add Game</button>
         </div>
 
@@ -1243,10 +1268,7 @@
 
       <form onsubmit="submitWalletAction(event)">
         <div class="field-label"><span>Payment Method</span></div>
-        <div class="method-grid">
-          <button type="button" class="method-btn selected" onclick="selectWalletMethod(this, 'Telebirr')">Telebirr</button>
-          <button type="button" class="method-btn" onclick="selectWalletMethod(this, 'Commercial Bank of Ethiopia')">Commercial Bank of Ethiopia</button>
-        </div>
+        <select id="walletMethodSelect" class="text-input" style="margin-bottom:12px;" onchange="selectWalletMethod(this.value)"></select>
 
         <div class="field-label">
           <span>Amount (ETB)</span>
@@ -1254,8 +1276,8 @@
         </div>
         <input type="number" id="walletAmountInput" class="text-input" style="margin-bottom:12px;" value="1000" min="200" required />
 
-        <div class="field-label"><span>Your Sender / Account Phone</span></div>
-        <input type="tel" id="walletPhoneInput" class="text-input" style="margin-bottom:12px;" placeholder="+251 9..." required />
+        <div class="field-label"><span id="walletPhoneLabel">Your Sender / Account Number</span></div>
+        <input type="tel" id="walletPhoneInput" class="text-input" style="margin-bottom:12px;" placeholder="Phone or account number" required />
 
         <div class="screenshot-box" id="depositScreenshotBox">
           <div class="field-label" style="margin-bottom:4px;">
@@ -1291,12 +1313,18 @@
     const ADMIN_PINS = ["200210"];
     const ADMIN_PHONES = [];
     const ADMINS_TABLE = "admins";
-    const BOT_USERNAME = "Hagere_bet_bot";
+    let BOT_USERNAME = "Hagere_bet_bot";
+    let BOT_LINK = "";
     const DEPOSIT_ACCOUNTS = {
       "Telebirr": { number: "0912718927", name: "Atsede Tegbar" },
       "Commercial Bank of Ethiopia": { number: "1000747159975", name: "sema muluneh" },
       "CBE": { number: "1000747159975", name: "sema muluneh" }
     };
+
+    const ETH_WALLETS = ["Telebirr", "M-PESA", "CBE Birr", "E-Birr (Coopay)", "Awash Birr", "Amole (Dashen)", "Kacha", "YaYa Wallet", "HelloCash", "Vitabirr", "ToloPay"];
+    const ETH_BANKS = ["Commercial Bank of Ethiopia", "Abay Bank", "Addis International Bank", "Ahadu Bank", "Amhara Bank", "Awash Bank", "Bank of Abyssinia", "Berhan Bank", "Bunna Bank", "Cooperative Bank of Oromia", "Dashen Bank", "Development Bank of Ethiopia", "Enat Bank", "Gadaa Bank", "Global Bank Ethiopia", "Goh Betoch Bank", "Hibret Bank", "Hijra Bank", "Lion International Bank", "Nib International Bank", "Omo Bank", "Oromia Bank", "Rammis Bank", "Shabelle Bank", "Sidama Bank", "Siinqee Bank", "Siket Bank", "Tsedey Bank", "Tsehay Bank", "Wegagen Bank", "ZamZam Bank", "Zemen Bank"];
+    const CORE_METHODS = ["Telebirr", "Commercial Bank of Ethiopia", "CBE"];
+    const DEFAULT_ACCOUNTS = Object.assign({}, DEPOSIT_ACCOUNTS);
 
     const SUPABASE_CONFIG = {
       url: "https://srfcjtenzchdtannrajm.supabase.co",
@@ -1308,11 +1336,42 @@
       promoTable: "promo_settings"
     };
 
+    // Some in-app file viewers cannot clone Headers/AbortSignal objects, so send plain values only
+    function plainFetch(input, init) {
+      const opts = Object.assign({}, init);
+      const headers = {};
+      new Headers(opts.headers || {}).forEach((value, key) => { headers[key] = value; });
+      opts.headers = headers;
+      delete opts.signal;
+      const url = String(input);
+      return window.fetch(url, opts).catch(() => xhrFetch(url, opts));
+    }
+
+    // Second route for viewers where fetch fails but XMLHttpRequest works
+    function xhrFetch(url, opts) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open(opts.method || "GET", url);
+        Object.entries(opts.headers || {}).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+        xhr.onload = () => {
+          const headers = new Headers();
+          xhr.getAllResponseHeaders().trim().split(/[\r\n]+/).forEach(line => {
+            const i = line.indexOf(":");
+            if (i > 0) headers.append(line.slice(0, i), line.slice(i + 1).trim());
+          });
+          const empty = [204, 205, 304].includes(xhr.status);
+          resolve(new Response(empty ? null : xhr.responseText, { status: xhr.status, headers }));
+        };
+        xhr.onerror = () => reject(new TypeError("Failed to fetch"));
+        xhr.send(opts.body || null);
+      });
+    }
+
     const supabaseClient = (
       window.supabase &&
       SUPABASE_CONFIG.url.startsWith("https://") &&
       SUPABASE_CONFIG.anonKey.length > 20
-    ) ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey) : null;
+    ) ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, { global: { fetch: plainFetch } }) : null;
 
     const defaultGames = [
       { id: "g1", name: "Aviator", cat: "top", provider: "Spribe", bg: "linear-gradient(135deg,#0f172a,#dc2626)" },
@@ -1442,7 +1501,7 @@
       if (clean.startsWith("linear-gradient") || clean.startsWith("radial-gradient")) {
         return `background:${clean}`;
       }
-      return `background-image:linear-gradient(180deg,rgba(0,0,0,0.18),rgba(0,0,0,0.78)),url('${escapeAttr(clean)}')`;
+      return `background-size:cover;background-position:center;background-image:linear-gradient(180deg,rgba(0,0,0,0.18),rgba(0,0,0,0.78)),url('${escapeAttr(clean)}')`;
     }
 
     async function syncUserToSupabase(user) {
@@ -1481,7 +1540,7 @@
         }, { onConflict: "id" });
         if (error) {
           console.error("Supabase games upsert error:", error);
-          showToast("Game sync error: " + (error.message || "check RLS"));
+          showToast("አልተቀመጠም፤ እንደገና ይሞክሩ");
           return false;
         }
         return true;
@@ -1521,13 +1580,13 @@
           }, { onConflict: "id" });
           error = retry.error;
           if (!error) {
-            showToast("Promo text synced (use image URL for cross-device photo)");
+            showToast("✅ Saved");
             return true;
           }
         }
         if (error) {
           console.error("Supabase promo upsert error:", error);
-          showToast("Promo sync error: " + (error.message || "check RLS"));
+          showToast("አልተቀመጠም፤ እንደገና ይሞክሩ");
           return false;
         }
         return true;
@@ -1576,19 +1635,16 @@
           const retry = await supabaseClient.from(SUPABASE_CONFIG.requestsTable).upsert(basePayload, { onConflict: "id" });
           error = retry.error;
           if (!error) {
-            showToast("Request synced to Supabase (screenshot too large for DB)");
             return true;
           }
         }
         if (error) {
           console.error("Supabase requests upsert error:", error);
-          showToast("Supabase sync warning: " + (error.message || "check RLS/table"));
           return false;
         }
         return true;
       } catch (e) {
         console.error("Supabase requests exception:", e);
-        showToast("Network error syncing request to Supabase");
         return false;
       }
     }
@@ -1767,9 +1823,23 @@
       }
       const reader = new FileReader();
       reader.onload = function(ev) {
-        pendingScreenshotData = String(ev.target.result || "");
-        preview.src = pendingScreenshotData;
+        const original = String(ev.target.result || "");
+        pendingScreenshotData = original;
+        preview.src = original;
         preview.classList.add("show");
+        // Shrink before upload so it sends on slow mobile data
+        const img = new Image();
+        img.onload = () => {
+          if (pendingScreenshotData !== original) return;
+          const scale = Math.min(1, 1100 / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          const small = c.toDataURL("image/jpeg", 0.7);
+          if (small.length < original.length) pendingScreenshotData = small;
+        };
+        img.src = original;
       };
       reader.readAsDataURL(file);
     }
@@ -1869,6 +1939,25 @@
         html += `<button class="show-more-btn" onclick="showToast('All ${state.games.length} games loaded')">Show More →</button>`;
       }
       container.innerHTML = html;
+    }
+
+    function pickGamePhoto(fileInput, target) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 360 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        target.value = c.toDataURL("image/jpeg", 0.78);
+        URL.revokeObjectURL(url);
+        showToast("ፎቶው ተዘጋጅቷል፤ Save ወይም Add Game ይጫኑ");
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); showToast("ፎቶውን ማንበብ አልተቻለም"); };
+      img.src = url;
     }
 
     function cardHTML(g) {
@@ -2009,9 +2098,9 @@
     }
 
     function copyDepositAccount() {
-      const isCbeSelected = document.querySelectorAll(".method-btn")[1]?.classList.contains("selected");
-      const activeMethod = isCbeSelected ? "Commercial Bank of Ethiopia" : walletMethod;
-      const acc = DEPOSIT_ACCOUNTS[activeMethod] || DEPOSIT_ACCOUNTS["Telebirr"];
+      const activeMethod = walletMethod;
+      const acc = DEPOSIT_ACCOUNTS[activeMethod];
+      if (!acc) return;
       const textToCopy = String(acc.number || "");
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(textToCopy).catch(() => {});
@@ -2057,6 +2146,168 @@
       if (prev) { prev.src = ""; prev.classList.remove("show"); }
     }
 
+    function askPasswordDialog() {
+      return new Promise(resolve => {
+        const box = document.createElement("div");
+        box.id = "adminPassBox";
+        box.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;";
+        box.innerHTML = `<div class="card" style="width:100%;max-width:300px;">
+          <h4 style="font-size:14px;">🔒 Password</h4>
+          <input type="password" inputmode="numeric" class="text-input" />
+          <button type="button" class="approve-btn">OK</button>
+          <button type="button" class="reject-btn">Cancel</button></div>`;
+        const input = box.querySelector("input");
+        const done = value => { box.remove(); resolve(value); };
+        box.querySelector(".approve-btn").onclick = () => done(input.value.trim());
+        box.querySelector(".reject-btn").onclick = () => done("");
+        input.onkeydown = e => { if (e.key === "Enter") done(input.value.trim()); };
+        document.body.appendChild(box);
+        input.focus();
+      });
+    }
+
+    // Returns the password if Supabase confirms it, otherwise null
+    async function askAdminPassword() {
+      const password = await askPasswordDialog();
+      if (!password) return null;
+      if (!supabaseClient) { showToast("ኢንተርኔት የለም"); return null; }
+      const { data, error } = await supabaseClient.rpc("check_admin_password", { p_password: password });
+      if (error || data !== true) { showToast(error ? "እንደገና ይሞክሩ" : "የተሳሳተ ፓስወርድ"); return null; }
+      return password;
+    }
+
+    function applyAppSettings(row) {
+      const acc = row.accounts || {};
+      Object.keys(DEPOSIT_ACCOUNTS).forEach(k => delete DEPOSIT_ACCOUNTS[k]);
+      Object.assign(DEPOSIT_ACCOUNTS, DEFAULT_ACCOUNTS);
+      Object.entries(acc).forEach(([method, a]) => {
+        if (a && a.number) DEPOSIT_ACCOUNTS[method] = { number: a.number, name: a.name };
+      });
+      BOT_LINK = /^https:\/\/t\.me\/[A-Za-z0-9_]+/.test(row.bot_link || "") ? row.bot_link : "";
+      if (BOT_LINK) BOT_USERNAME = BOT_LINK.split("t.me/")[1].split(/[/?]/)[0];
+      const btn = document.getElementById("botLinkBtn");
+      if (btn) { btn.style.display = BOT_LINK ? "block" : "none"; if (BOT_LINK) btn.href = BOT_LINK; }
+      renderWalletMethods();
+      renderExtraAccounts();
+    }
+
+    async function loadAppSettings() {
+      if (!supabaseClient) return;
+      try {
+        const { data } = await supabaseClient.from("app_settings").select("bot_link,accounts").eq("id", 1).maybeSingle();
+        if (data) applyAppSettings(data);
+      } catch (e) {}
+    }
+    setTimeout(loadAppSettings, 500);
+    setInterval(loadAppSettings, 30000);
+
+    async function fillSettingsForm() {
+      await loadAppSettings();
+      const tele = DEPOSIT_ACCOUNTS["Telebirr"], cbe = DEPOSIT_ACCOUNTS["CBE"];
+      const values = { setBotLink: BOT_LINK, setTeleNumber: tele.number, setTeleName: tele.name, setCbeNumber: cbe.number, setCbeName: cbe.name };
+      Object.entries(values).forEach(([id, v]) => { document.getElementById(id).value = v; });
+    }
+
+    async function saveAppSettings() {
+      const val = id => document.getElementById(id).value.trim();
+      let link = val("setBotLink");
+      if (link.startsWith("@")) link = "https://t.me/" + link.slice(1);
+      else if (link.startsWith("t.me/")) link = "https://" + link;
+      if (link && !/^https:\/\/t\.me\/[A-Za-z0-9_]+/.test(link)) { showToast("የቦት ሊንኩ https://t.me/... መሆን አለበት"); return; }
+      const tele = { number: val("setTeleNumber"), name: val("setTeleName") };
+      const cbe = { number: val("setCbeNumber"), name: val("setCbeName") };
+      if (!tele.number || !tele.name || !cbe.number || !cbe.name) { showToast("ሁሉንም አካውንት ይሙሉ"); return; }
+      const password = await askAdminPassword();
+      if (!password) return;
+      const accounts = { ...extraAccounts(), "Telebirr": tele, "Commercial Bank of Ethiopia": cbe, "CBE": cbe };
+      const { data, error } = await supabaseClient.rpc("save_app_settings", { p_password: password, p_bot_link: link, p_accounts: accounts });
+      if (error || data !== true) { showToast("አልተቀመጠም፤ እንደገና ይሞክሩ"); return; }
+      applyAppSettings({ bot_link: link, accounts });
+      showToast("✅ Saved");
+    }
+
+    function extraAccounts() {
+      return Object.fromEntries(Object.entries(DEPOSIT_ACCOUNTS).filter(([m]) => !CORE_METHODS.includes(m)));
+    }
+
+    function fillMethodSelect(select, banks, wallets) {
+      const current = select.value;
+      select.innerHTML = "";
+      [["ዋሌቶች", wallets], ["ባንኮች", banks]].forEach(([label, list]) => {
+        if (!list.length) return;
+        const group = document.createElement("optgroup");
+        group.label = label;
+        list.forEach(m => group.appendChild(new Option(m, m)));
+        select.appendChild(group);
+      });
+      if ([...select.options].some(o => o.value === current)) select.value = current;
+    }
+
+    // Deposit: only methods that have an account. Withdraw: every bank and wallet.
+    function renderWalletMethods() {
+      const select = document.getElementById("walletMethodSelect");
+      const usable = m => walletMode !== "deposit" || Boolean(DEPOSIT_ACCOUNTS[m]);
+      fillMethodSelect(select, ETH_BANKS.filter(usable), ETH_WALLETS.filter(usable));
+      if (![...select.options].some(o => o.value === walletMethod)) walletMethod = "Telebirr";
+      select.value = walletMethod;
+      updateDepositAccountBox();
+    }
+
+    function renderExtraAccounts() {
+      const list = document.getElementById("extraAccountsList");
+      list.innerHTML = "";
+      Object.entries(extraAccounts()).forEach(([method, a]) => {
+        const row = document.createElement("div");
+        row.className = "deposit-account-row";
+        row.style.marginBottom = "8px";
+        const text = document.createElement("div");
+        text.style.fontSize = "12px";
+        text.textContent = `${method}: ${a.number} — ${a.name}`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "reject-btn";
+        btn.textContent = "አጥፋ";
+        btn.onclick = () => removeDepositAccount(method);
+        row.append(text, btn);
+        list.appendChild(row);
+      });
+    }
+
+    async function saveAccounts(change) {
+      const password = await askAdminPassword();
+      if (!password) return false;
+      // read the latest saved row first so nothing gets overwritten
+      const { data: row, error: readError } = await supabaseClient.from("app_settings").select("bot_link,accounts").eq("id", 1).maybeSingle();
+      if (readError || !row) { showToast("Supabase ማንበብ አልተቻለም"); return false; }
+      const accounts = Object.assign({}, row.accounts || {});
+      change(accounts);
+      const { data, error } = await supabaseClient.rpc("save_app_settings", { p_password: password, p_bot_link: row.bot_link || "", p_accounts: accounts });
+      if (error || data !== true) { showToast("አልተቀመጠም፤ እንደገና ይሞክሩ"); return false; }
+      applyAppSettings({ bot_link: row.bot_link, accounts });
+      showToast("✅ Saved");
+      return true;
+    }
+
+    async function addDepositAccount() {
+      const method = document.getElementById("addAccMethod").value;
+      const number = document.getElementById("addAccNumber").value.trim();
+      const name = document.getElementById("addAccName").value.trim();
+      if (!number || !name) { showToast("ቁጥርና ስም ይሙሉ"); return; }
+      const ok = await saveAccounts(acc => { acc[method] = { number, name }; });
+      if (ok) {
+        document.getElementById("addAccNumber").value = "";
+        document.getElementById("addAccName").value = "";
+      }
+    }
+
+    async function removeDepositAccount(method) {
+      await saveAccounts(acc => { delete acc[method]; });
+    }
+
+    fillMethodSelect(document.getElementById("addAccMethod"),
+      ETH_BANKS.filter(m => !CORE_METHODS.includes(m)),
+      ETH_WALLETS.filter(m => !CORE_METHODS.includes(m)));
+
     function updateDepositAccountBox() {
       const acc = DEPOSIT_ACCOUNTS[walletMethod] || DEPOSIT_ACCOUNTS["Telebirr"];
       const labelEl = document.getElementById("depositMethodLabel");
@@ -2065,17 +2316,10 @@
       if (numEl) numEl.textContent = `${acc.number} — ${acc.name}`;
     }
 
-    function syncWalletMethodButtons() {
-      document.querySelectorAll(".method-btn").forEach(btn => {
-        const label = btn.textContent.trim();
-        btn.classList.toggle("selected", label === walletMethod);
-      });
-    }
-
     function switchWalletMode(mode) {
       walletMode = mode;
       const isDep = mode === "deposit";
-      syncWalletMethodButtons();
+      renderWalletMethods();
       const user = getCurrentUser();
       document.getElementById("tabDeposit").classList.toggle("active", isDep);
       document.getElementById("tabWithdraw").classList.toggle("active", !isDep);
@@ -2090,16 +2334,47 @@
       updateDepositAccountBox();
     }
 
-    function selectWalletMethod(btn, method) {
-      document.querySelectorAll(".method-btn").forEach(b => b.classList.remove("selected"));
-      if (btn) btn.classList.add("selected");
+    function selectWalletMethod(method) {
       walletMethod = method;
       updateDepositAccountBox();
-      syncWalletMethodButtons();
     }
+
+    let walletBusy = 0;
+    let walletVersion = 0;
 
     async function submitWalletAction(e) {
       e.preventDefault();
+      if (walletBusy) return;
+      walletBusy = 1; walletVersion++;
+      try { await runWalletAction(e); } finally { walletBusy = 0; }
+    }
+
+    // Pull the real balance and request statuses so approvals show on the user's phone
+    async function refreshMyBalance() {
+      const me = getCurrentUser();
+      if (!supabaseClient || !isLoggedIn || !me || walletBusy || avActive) return;
+      const version = walletVersion;
+      try {
+        const res = await supabaseClient.from(SUPABASE_CONFIG.usersTable)
+          .select("wallet_balance,aff_commission,first_deposit_bonus_claimed").eq("phone", me.phone).maybeSingle();
+        if (res.error || !res.data || walletBusy || avActive || version !== walletVersion || getCurrentUser() !== me) return;
+        me.walletBalance = Number(res.data.wallet_balance || 0);
+        me.affCommission = Number(res.data.aff_commission || 0);
+        me.firstDepositBonusClaimed = Boolean(res.data.first_deposit_bonus_claimed);
+        await fetchRequestsFromSupabase();
+        (me.transactions || []).forEach(t => {
+          const r = (state.requests || []).find(x => x.id === t.id);
+          if (r) t.status = r.status;
+        });
+        saveState(); renderHeader();
+        if (document.getElementById("view-profile")?.classList.contains("active")) renderProfileHub();
+        if (typeof avUpdateBalanceUI === "function") avUpdateBalanceUI();
+      } catch (e) {}
+    }
+    setTimeout(refreshMyBalance, 1500);
+    setInterval(refreshMyBalance, 10000);
+
+    async function runWalletAction(e) {
       const user = getCurrentUser();
       if (!user) return;
       const amount = parseFloat(document.getElementById("walletAmountInput").value) || 0;
@@ -2120,11 +2395,16 @@
         const txItem = { id: reqId, type: "DEPOSIT", method: walletMethod, amount, phone, datetime: nowStr, date: nowStr, status: "PENDING" };
         user.transactions.unshift(txItem);
         const synced = await upsertRequestToSupabase(reqItem);
+        if (!synced) {
+          state.requests = state.requests.filter(r => r.id !== reqId);
+          user.transactions = user.transactions.filter(t => t.id !== reqId);
+          saveState(); showToast("አልተላከም፤ እንደገና ይሞክሩ"); return;
+        }
         await recordTransactionToSupabase(user, txItem);
         saveState(); closeWalletModal(); renderProfileHub();
         if (adminUnlocked) renderAdminRequests();
         document.getElementById("walletPhoneInput").value = "";
-        showToast(synced ? "Deposit request synced to Supabase!" : "Saved locally — check Supabase RLS");
+        showToast("✅ Submitted");
       } else {
         const totalAvailable = Number(user.walletBalance || 0) + Number(user.affCommission || 0);
         if (totalAvailable <= 0 || amount > totalAvailable) { showToast("ገንዘብ የላችሁም"); return; }
@@ -2161,18 +2441,28 @@
         };
         user.transactions.unshift(txItem);
         const synced = await upsertRequestToSupabase(reqItem);
+        if (!synced) {
+          user.walletBalance += deductedWallet;
+          user.affCommission += deductedAff;
+          state.requests = state.requests.filter(r => r.id !== reqId);
+          user.transactions = user.transactions.filter(t => t.id !== reqId);
+          saveState(); renderHeader(); showToast("አልተላከም፤ እንደገና ይሞክሩ"); return;
+        }
         await recordTransactionToSupabase(user, txItem);
         await syncUserToSupabase(user);
         saveState(); closeWalletModal(); renderHeader(); renderProfileHub(); if (typeof avUpdateBalanceUI === 'function') avUpdateBalanceUI();
         if (adminUnlocked) renderAdminRequests();
         document.getElementById("walletPhoneInput").value = "";
-        showToast(synced ? "Withdraw request synced to Supabase!" : "Saved locally — check Supabase RLS");
+        showToast("✅ Submitted");
       }
     }
 
     let pendingPromoImageData = "";
 
     function switchAdminTab(tab) {
+      document.getElementById("admTabSettings").classList.toggle("active", tab === "settings");
+      document.getElementById("admin-panel-settings").style.display = tab === "settings" ? "block" : "none";
+      if (tab === "settings") fillSettingsForm();
       const isReq = tab === "requests";
       const isUsers = tab === "users";
       const isGames = tab === "games";
@@ -2243,6 +2533,7 @@
     }
 
     async function savePromoSettingsFromAdmin() {
+      if (!(await askAdminPassword())) return;
       const urlVal = document.getElementById("promoImageUrlInput").value.trim();
       const rawThumb = document.getElementById("promoThumbTextInput").value.trim();
       const thumbFormatted = rawThumb ? rawThumb.split(/\s+/).join("\n") : defaultPromo.thumbText;
@@ -2257,10 +2548,11 @@
       saveState();
       renderPromoUI();
       await syncPromoToSupabase(state.promo);
-      showToast("Promo settings saved & synced!");
+      showToast("✅ Saved");
     }
 
     async function resetPromoSettings() {
+      if (!(await askAdminPassword())) return;
       state.promo = Object.assign({}, defaultPromo);
       pendingPromoImageData = "";
       document.getElementById("promoImageFileInput").value = "";
@@ -2268,7 +2560,7 @@
       loadPromoForm();
       renderPromoUI();
       await syncPromoToSupabase(state.promo);
-      showToast("Promo reset & synced");
+      showToast("✅ Saved");
     }
 
     function closeRulesSheet() {
@@ -2334,6 +2626,7 @@
 
     async function syncUsersFromSupabase() {
       if (supabaseClient) {
+        await fetchRequestsFromSupabase();
         try {
           const { data, error } = await supabaseClient
             .from(SUPABASE_CONFIG.usersTable)
@@ -2348,6 +2641,7 @@
                 ...existing,
                 phone: row.phone,
                 name: row.full_name || row.name || existing.name || "",
+                createdAt: row.created_at || existing.createdAt || "",
                 refCode: row.ref_code || existing.refCode || "",
                 invitedBy: row.invited_by ?? existing.invitedBy ?? null,
                 walletBalance: Number(row.wallet_balance ?? existing.walletBalance ?? 0),
@@ -2360,7 +2654,32 @@
         } catch (e) {}
       }
       renderAdminUsers();
-      showToast("Users synced");
+      showToast("✅ Updated");
+    }
+
+    function userDetailsHTML(u) {
+      const reqs = (state.requests || []).filter(r => r.userPhone === u.phone);
+      const sum = type => reqs.filter(r => r.type === type && r.status === "APPROVED").reduce((t, r) => t + Number(r.amount || 0), 0);
+      const invited = Object.values(state.users || {}).filter(x => u.refCode && x.invitedBy === u.refCode).length;
+      const joined = u.createdAt ? new Date(u.createdAt).toLocaleString() : "-";
+      return `<div style="font-size:11px;color:#cbd5e1;margin-top:2px;">
+          የተመዘገበበት: ${escapeAttr(joined)}<br>
+          የጸደቀ ዲፖዚት: ETB ${sum("DEPOSIT").toLocaleString()} • የጸደቀ ዊዝድሮው: ETB ${sum("WITHDRAW").toLocaleString()}<br>
+          በመጠባበቅ ላይ: ${reqs.filter(r => r.status === "PENDING").length} • የጋበዛቸው: ${invited} • የመጀመሪያ ቦነስ: ${u.firstDepositBonusClaimed ? "ወስዷል" : "አልወሰደም"}
+        </div>
+        <button type="button" class="approve-btn" data-phone="${escapeAttr(u.phone)}" onclick="resetUserPassword(this)">🔑 አዲስ ፓስወርድ ስጥ</button>`;
+    }
+
+    async function resetUserPassword(btn) {
+      if (!(await askAdminPassword())) return;
+      if (!adminUnlocked || !supabaseClient) return;
+      const phone = btn.dataset.phone;
+      const temp = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+      const { data, error } = await supabaseClient.from(SUPABASE_CONFIG.usersTable).update({ password: temp }).eq("phone", phone).select("phone");
+      if (error || !data || !data.length) { showToast("ፓስወርዱ አልተቀየረም"); return; }
+      if (state.users[phone]) { state.users[phone].password = temp; saveState(); }
+      btn.textContent = "አዲስ ፓስወርድ: " + temp;
+      btn.disabled = true;
     }
 
     function renderAdminUsers() {
@@ -2415,6 +2734,7 @@
               <span class="aff-status active">${escapeAttr(u.phone)}</span>
             </div>
             <div>Wallet: <strong>ETB ${Number(u.walletBalance || 0).toLocaleString()}</strong> • Commission: <strong>ETB ${Number(u.affCommission || 0).toLocaleString()}</strong></div>
+            ${userDetailsHTML(u)}
             <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Code: <strong>${escapeAttr(u.refCode || "NO-CODE")}</strong> • Invited by: <strong>${escapeAttr(u.invitedBy || "Direct")}</strong> • Referrals: ${refCount} • Tx: ${txCount}</div>
           </div>
         `;
@@ -2453,9 +2773,19 @@
       }).join("");
     }
 
+    const decidingRequests = new Set();
+
     async function decideRequest(reqId, decision) {
       const req = state.requests.find(r => r.id === reqId);
       if (!req || req.status !== "PENDING") return;
+      // Start from the latest balance in the database, not an old copy on this phone
+      if (decidingRequests.has(reqId)) return;
+      decidingRequests.add(reqId);
+      if (supabaseClient && !(await fetchRemoteUserByPhone(req.userPhone))) {
+        decidingRequests.delete(reqId);
+        showToast("አልተሳካም፤ እንደገና ይሞክሩ");
+        return;
+      }
       const user = state.users[req.userPhone];
       req.status = decision;
       if (user) {
@@ -2497,7 +2827,7 @@
       }
       await upsertRequestToSupabase(req);
       saveState(); renderHeader(); if (isLoggedIn) { renderProfileHub(); if (typeof avUpdateBalanceUI === 'function') avUpdateBalanceUI(); } renderAdminRequests();
-      showToast(`${reqId} ${decision} & synced`);
+      showToast(`${reqId} ${decision} `);
     }
 
     function renderAdminGames() {
@@ -2518,8 +2848,9 @@
             <input type="text" class="text-input adm-g-prov" value="${escapeAttr(g.provider)}" placeholder="Provider" />
           </div>
           <input type="text" class="text-input adm-g-bg" value="${escapeAttr(g.bg)}" placeholder="Banner Image URL or CSS gradient" />
+          <label style="font-size:11px;">📷 የጌም ፎቶ<input type="file" accept="image/*" onchange="pickGamePhoto(this, this.closest('.admin-game-row').querySelector('.adm-g-bg'))" /></label>
           <div class="admin-actions">
-            <button type="button" class="approve-btn" onclick="saveGameEdit('${g.id}')">Save & Sync</button>
+            <button type="button" class="approve-btn" onclick="saveGameEdit('${g.id}')">Save</button>
             <button type="button" class="reject-btn" onclick="deleteGame('${g.id}')">Delete</button>
           </div>
         </div>
@@ -2527,6 +2858,7 @@
     }
 
     async function saveGameEdit(id) {
+      if (!(await askAdminPassword())) return;
       const row = document.querySelector(`.admin-game-row[data-gid="${id}"]`);
       const game = state.games.find(g => g.id === id);
       if (!row || !game) return;
@@ -2535,16 +2867,18 @@
       game.provider = row.querySelector(".adm-g-prov").value.trim() || game.provider;
       game.bg = row.querySelector(".adm-g-bg").value.trim() || game.bg;
       await upsertGameToSupabase(game);
-      saveState(); renderGames(); renderAdminGames(); showToast("Game updated & synced!");
+      saveState(); renderGames(); renderAdminGames(); showToast("✅ Saved");
     }
 
     async function deleteGame(id) {
+      if (!(await askAdminPassword())) return;
       state.games = state.games.filter(g => g.id !== id);
       await deleteGameFromSupabase(id);
-      saveState(); renderGames(); renderAdminGames(); showToast("Game deleted & synced");
+      saveState(); renderGames(); renderAdminGames(); showToast("✅ Deleted");
     }
 
     async function addNewGameFromAdmin() {
+      if (!(await askAdminPassword())) return;
       const name = document.getElementById("newGameName").value.trim();
       if (!name) { showToast("Enter game name"); return; }
       const cat = document.getElementById("newGameCat").value;
@@ -2556,7 +2890,7 @@
       saveState();
       document.getElementById("newGameName").value = "";
       document.getElementById("newGameBanner").value = "";
-      renderGames(); renderAdminGames(); showToast("New game added & synced!");
+      renderGames(); renderAdminGames(); showToast("✅ Added");
     }
 
     function openAuth(mode) { document.getElementById("authOverlay").classList.add("open"); switchAuthTab(mode); }
@@ -2669,7 +3003,7 @@
       await syncUserToSupabase(newUser);
       state.currentUserPhone = phoneKey; isLoggedIn = true; saveState(); renderHeader(); closeAuth();
       document.getElementById("passwordInput").value = "";
-      showToast("Registered & saved to Supabase: " + phoneKey);
+      showToast("✅ Registered: " + phoneKey);
       if (pendingPage === "profile" || authMode === "register") { pendingPage = null; switchPage("profile"); }
     }
 
@@ -3457,7 +3791,8 @@
 
       // New EAT day (ከሌሊቱ 6 ሰዓት): run cashback, even if the tab was asleep at midnight
       const dayKey = getEatDayKey(nowGlobalMs);
-      if (lastCashbackTriggerDayKey && lastCashbackTriggerDayKey !== dayKey) {
+      const eat = new Date(nowGlobalMs + 3 * 3600 * 1000);
+      if (lastCashbackTriggerDayKey && lastCashbackTriggerDayKey !== dayKey && eat.getUTCHours() === 0 && eat.getUTCMinutes() < 5) {
         processDailyCashbackAtReset(nowGlobalMs);
       }
       lastCashbackTriggerDayKey = dayKey;
@@ -3466,7 +3801,6 @@
     renderCashbackTimer();
     syncGlobalCashbackTimer().then(() => {
       renderCashbackTimer();
-      processDailyCashbackAtReset(Date.now() + globalNowOffsetMs);
     });
     setInterval(renderCashbackTimer, 1000);
     setInterval(syncGlobalCashbackTimer, 60000);
