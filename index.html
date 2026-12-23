@@ -1694,8 +1694,10 @@
         const { data, error } = await supabaseClient
           .from(SUPABASE_CONFIG.requestsTable)
           .select("*")
-          .limit(100);
-        if (error || !Array.isArray(data) || !data.length) return;
+          .order("created_at", { ascending: false })
+          .limit(300);
+        if (error || !Array.isArray(data)) { console.error("requests fetch error:", error); return; }
+        if (!data.length) return;
         const mapped = data.map(r => ({
           id: r.id, userPhone: r.user_phone, type: r.type, method: r.method,
           amount: Number(r.amount || 0), accountPhone: r.account_phone,
@@ -1705,9 +1707,18 @@
         }));
         mergeRequests(mapped);
         saveState();
-        if (adminUnlocked) renderAdminRequests();
+        if (adminUnlocked) {
+          const box = document.getElementById("adminRequestsList");
+          if (box && !box.querySelector("button:disabled")) renderAdminRequests();
+        }
       } catch (e) {}
     }
+
+    // Admin panel: pull new requests from Supabase every 5 seconds while it is open
+    setInterval(() => {
+      const open = document.getElementById("view-admin")?.classList.contains("active");
+      if (adminUnlocked && open) fetchRequestsFromSupabase();
+    }, 5000);
 
     function subscribeRealtime() {
       if (!supabaseClient) return;
@@ -2790,6 +2801,7 @@
         const buttons = r.status === "PENDING"
           ? `<div class="admin-actions"><button class="approve-btn" onclick="decideRequest('${r.id}', 'APPROVED')">✅ Approve</button><button class="reject-btn" onclick="decideRequest('${r.id}', 'REJECTED')">❌ Reject</button></div>`
           : "";
+        const deleteBtn = `<div class="admin-actions"><button type="button" class="reject-btn" onclick="deleteRequest('${r.id}')">🗑️ Delete</button></div>`;
         const shotBtn = r.screenshot
           ? `<button type="button" class="admin-thumb-btn" onclick="openImageLightbox(decodeURIComponent('${encodeURIComponent(r.screenshot)}'))">
                <img src="${escapeAttr(r.screenshot)}" alt="Proof" />
@@ -2804,12 +2816,48 @@
             <div style="font-size:10px;color:#9ca3af;margin-top:2px;">🕒 ${r.datetime}</div>
             ${shotBtn}
             ${buttons}
+            ${deleteBtn}
           </div>
         `;
       }).join("");
     }
 
     const decidingRequests = new Set();
+
+    function confirmBox(message) {
+      return new Promise(resolve => {
+        const wrap = document.createElement("div");
+        wrap.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px;";
+        wrap.innerHTML = `<div style="background:#1b2436;color:#fff;border-radius:14px;padding:20px;width:100%;max-width:340px;">
+          <p style="white-space:pre-line;margin:0 0 16px;font-size:15px;"></p>
+          <button type="button" style="width:100%;padding:14px;border:0;border-radius:10px;background:#c0182b;color:#fff;font-size:16px;margin-bottom:10px;">✅ አዎ፣ ሰርዝ</button>
+          <button type="button" style="width:100%;padding:14px;border:0;border-radius:10px;background:#4b5563;color:#fff;font-size:16px;">✖ ተወው</button></div>`;
+        wrap.querySelector("p").textContent = message;
+        const [yes, no] = wrap.querySelectorAll("button");
+        const done = ok => { wrap.remove(); resolve(ok); };
+        yes.onclick = () => done(true);
+        no.onclick = () => done(false);
+        document.body.appendChild(wrap);
+      });
+    }
+
+    async function deleteRequest(reqId) {
+      const req = state.requests.find(r => r.id === reqId);
+      if (!req) return;
+      const pendingNote = req.status === "PENDING" ? "\n(በመጠባበቅ ላይ ነው፤ ገንዘብ አይመለስም)" : "";
+      if (!(await confirmBox(`${req.type} ${reqId} — ETB ${Number(req.amount).toLocaleString()}\nይህን request ሙሉ በሙሉ ልሰርዘው?${pendingNote}`))) return;
+      if (!(await askAdminPassword())) return;
+      if (!adminUnlocked || !supabaseClient) return;
+      const { data, error } = await supabaseClient.from(SUPABASE_CONFIG.requestsTable).delete().eq("id", reqId).select("id");
+      if (error || !data || !data.length) { showToast("አልተሰረዘም" + (error ? ": " + error.message : "")); return; }
+      state.requests = state.requests.filter(r => r.id !== reqId);
+      Object.values(state.users || {}).forEach(u => {
+        if (Array.isArray(u.transactions)) u.transactions = u.transactions.filter(t => t.id !== reqId);
+      });
+      try { await supabaseClient.from(SUPABASE_CONFIG.transactionsTable).delete().eq("tx_id", reqId); } catch (e) {}
+      saveState(); renderAdminRequests();
+      showToast("🗑️ ተሰርዟል");
+    }
 
     async function decideRequest(reqId, decision) {
       const req = state.requests.find(r => r.id === reqId);
