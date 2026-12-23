@@ -1675,10 +1675,10 @@
 
     function mergeRequests(remoteList) {
       const map = new Map();
-      (state.requests || []).forEach(r => { if (r && r.id) map.set(r.id, r); });
+      const old = new Map((state.requests || []).filter(r => r && r.id).map(r => [r.id, r]));
       (remoteList || []).forEach(r => {
         if (!r || !r.id) return;
-        const local = map.get(r.id);
+        const local = old.get(r.id);
         map.set(r.id, {
           ...(local || {}),
           ...r,
@@ -1688,22 +1688,41 @@
       state.requests = Array.from(map.values()).sort((a, b) => String(b.id).localeCompare(String(a.id)));
     }
 
+    let requestsLoading = false;
+    const shotsChecked = new Set();
+
+    async function loadScreenshots() {
+      const missing = state.requests.filter(r => !r.screenshot && !shotsChecked.has(r.id)).slice(0, 10);
+      for (const r of missing) {
+        const { data, error } = await supabaseClient.from(SUPABASE_CONFIG.requestsTable)
+          .select("screenshot_url").eq("id", r.id).limit(1);
+        if (error) return;
+        shotsChecked.add(r.id);
+        const current = state.requests.find(x => x.id === r.id);
+        if (current && data && data[0] && data[0].screenshot_url) {
+          current.screenshot = data[0].screenshot_url;
+          const box = document.getElementById("adminRequestsList");
+          if (adminUnlocked && box && !box.querySelector("button:disabled")) renderAdminRequests();
+        }
+      }
+    }
+
     async function fetchRequestsFromSupabase() {
-      if (!supabaseClient) return;
+      if (!supabaseClient || requestsLoading) return;
+      requestsLoading = true;
       try {
         const { data, error } = await supabaseClient
           .from(SUPABASE_CONFIG.requestsTable)
-          .select("*")
+          .select("id,user_phone,type,method,amount,account_phone,to_account,status,created_label,created_at")
           .order("created_at", { ascending: false })
           .limit(300);
         if (error || !Array.isArray(data)) { console.error("requests fetch error:", error); return; }
-        if (!data.length) return;
         const mapped = data.map(r => ({
           id: r.id, userPhone: r.user_phone, type: r.type, method: r.method,
           amount: Number(r.amount || 0), accountPhone: r.account_phone,
           toAccount: r.to_account || "", datetime: r.created_label || r.created_at || "",
           status: r.status || "PENDING",
-          screenshot: r.screenshot_url || ""
+          screenshot: ""
         }));
         mergeRequests(mapped);
         saveState();
@@ -1711,7 +1730,8 @@
           const box = document.getElementById("adminRequestsList");
           if (box && !box.querySelector("button:disabled")) renderAdminRequests();
         }
-      } catch (e) {}
+        if (adminUnlocked) await loadScreenshots();
+      } catch (e) {} finally { requestsLoading = false; }
     }
 
     // Admin panel: pull new requests from Supabase every 5 seconds while it is open
@@ -2849,7 +2869,7 @@
       if (!(await askAdminPassword())) return;
       if (!adminUnlocked || !supabaseClient) return;
       const { data, error } = await supabaseClient.from(SUPABASE_CONFIG.requestsTable).delete().eq("id", reqId).select("id");
-      if (error || !data || !data.length) { showToast("አልተሰረዘም" + (error ? ": " + error.message : "")); return; }
+      if (error) { showToast("አልተሰረዘም: " + error.message); return; }
       state.requests = state.requests.filter(r => r.id !== reqId);
       Object.values(state.users || {}).forEach(u => {
         if (Array.isArray(u.transactions)) u.transactions = u.transactions.filter(t => t.id !== reqId);
