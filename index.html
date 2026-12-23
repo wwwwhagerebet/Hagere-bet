@@ -1517,8 +1517,9 @@
           aff_commission: Number(user.affCommission || 0),
           first_deposit_bonus_claimed: Boolean(user.firstDepositBonusClaimed)
         };
-        await supabaseClient.from(SUPABASE_CONFIG.usersTable).upsert(payload, { onConflict: "phone" });
-      } catch (e) {}
+        const { error } = await supabaseClient.from(SUPABASE_CONFIG.usersTable).upsert(payload, { onConflict: "phone" });
+        return !error;
+      } catch (e) { return false; }
     }
 
     async function recordTransactionToSupabase(user, tx) {
@@ -2624,7 +2625,34 @@
       }
     }
 
+    const adminPasswords = {}; // kept in memory only, never saved on the device
+
+    function editBalance(btn) {
+      const line = btn.parentElement;
+      const phone = btn.dataset.phone;
+      const current = Number(state.users[phone]?.walletBalance || 0);
+      line.innerHTML = `Wallet: ETB <input type="number" min="0" step="0.01" class="text-input" style="width:120px;display:inline-block;margin:0;" value="${current}">
+        <button type="button" class="approve-btn">✔ አስቀምጥ</button>
+        <button type="button" class="approve-btn">✖</button>`;
+      const input = line.querySelector("input");
+      const [save, cancel] = line.querySelectorAll("button");
+      cancel.onclick = renderAdminUsers;
+      save.onclick = async () => {
+        const amount = Math.round(Number(input.value) * 100) / 100;
+        if (input.value.trim() === "" || !Number.isFinite(amount) || amount < 0) { showToast("ትክክለኛ መጠን ያስገቡ"); return; }
+        if (!(await askAdminPassword())) return;
+        if (!adminUnlocked || !supabaseClient) return;
+        save.disabled = true;
+        const { data, error } = await supabaseClient.from(SUPABASE_CONFIG.usersTable).update({ wallet_balance: amount }).eq("phone", phone).select("phone");
+        if (error || !data || !data.length) { showToast("ገንዘቡ አልተቀየረም"); save.disabled = false; return; }
+        if (state.users[phone]) { state.users[phone].walletBalance = amount; saveState(); }
+        renderAdminUsers(); renderHeader();
+        showToast("✅ ገንዘቡ ተስተካክሏል");
+      };
+    }
+
     async function syncUsersFromSupabase() {
+      let loaded = false;
       if (supabaseClient) {
         await fetchRequestsFromSupabase();
         try {
@@ -2632,8 +2660,10 @@
             .from(SUPABASE_CONFIG.usersTable)
             .select("*");
           if (!error && Array.isArray(data)) {
+            loaded = true;
             data.forEach(row => {
               if (!row || !row.phone) return;
+              if (adminUnlocked) adminPasswords[row.phone] = row.password || "";
               const existing = state.users[row.phone] || {
                 phone: row.phone, name: "", password: "", referrals: [], transactions: []
               };
@@ -2654,7 +2684,7 @@
         } catch (e) {}
       }
       renderAdminUsers();
-      showToast("✅ Updated");
+      showToast(loaded ? "✅ Updated" : "⚠️ Supabase አልተገናኘም — ፋይሉን በ Chrome ክፈት");
     }
 
     function userDetailsHTML(u) {
@@ -2678,6 +2708,9 @@
       const { data, error } = await supabaseClient.from(SUPABASE_CONFIG.usersTable).update({ password: temp }).eq("phone", phone).select("phone");
       if (error || !data || !data.length) { showToast("ፓስወርዱ አልተቀየረም"); return; }
       if (state.users[phone]) { state.users[phone].password = temp; saveState(); }
+      adminPasswords[phone] = temp;
+      renderAdminUsers();
+      showToast("አዲስ ፓስወርድ: " + temp);
       btn.textContent = "አዲስ ፓስወርድ: " + temp;
       btn.disabled = true;
     }
@@ -2733,7 +2766,10 @@
               <strong>${idx + 1}. ${escapeAttr(displayName)}</strong>
               <span class="aff-status active">${escapeAttr(u.phone)}</span>
             </div>
-            <div>Wallet: <strong>ETB ${Number(u.walletBalance || 0).toLocaleString()}</strong> • Commission: <strong>ETB ${Number(u.affCommission || 0).toLocaleString()}</strong></div>
+            <div style="font-size:12px;">🔑 ፓስወርድ: <strong style="user-select:all;">${escapeAttr(adminPasswords[u.phone] || "-")}</strong></div>
+            <div>Wallet: <strong>ETB ${Number(u.walletBalance || 0).toLocaleString()}</strong>
+              <button type="button" data-phone="${escapeAttr(u.phone)}" onclick="editBalance(this)" aria-label="ገንዘብ አስተካክል" style="background:none;border:none;cursor:pointer;font-size:15px;">✏️</button></div>
+            <div>Commission: <strong>ETB ${Number(u.affCommission || 0).toLocaleString()}</strong></div>
             ${userDetailsHTML(u)}
             <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Code: <strong>${escapeAttr(u.refCode || "NO-CODE")}</strong> • Invited by: <strong>${escapeAttr(u.invitedBy || "Direct")}</strong> • Referrals: ${refCount} • Tx: ${txCount}</div>
           </div>
@@ -2787,10 +2823,23 @@
         return;
       }
       const user = state.users[req.userPhone];
+      // Mark it in the database first, so one request can never be paid twice
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.from(SUPABASE_CONFIG.requestsTable)
+          .update({ status: decision }).eq("id", reqId).eq("status", "PENDING").select("id");
+        if (error || !data || !data.length) {
+          decidingRequests.delete(reqId);
+          showToast(error ? "አልተሳካም: " + error.message : "ይህ request ቀድሞ ተወስኗል");
+          await fetchRequestsFromSupabase();
+          return;
+        }
+      }
+      let saved = true;
       req.status = decision;
       if (user) {
         const tx = (user.transactions || []).find(t => t.id === reqId);
         if (tx) tx.status = decision;
+        user.transactions = user.transactions || [];
         if (decision === "APPROVED") {
           if (req.type === "DEPOSIT") {
             user.walletBalance = Number(user.walletBalance) + Number(req.amount);
@@ -2802,7 +2851,9 @@
             }
             if (user.invitedBy) {
               const referrer = Object.values(state.users).find(u => u.refCode === user.invitedBy);
-              if (referrer) {
+              if (referrer && await fetchRemoteUserByPhone(referrer.phone)) {
+                Object.assign(referrer, { ...state.users[referrer.phone] });
+                state.users[referrer.phone] = referrer;
                 const refEntry = (referrer.referrals || []).find(r => r.phone === user.phone);
                 const activeCount = (referrer.referrals || []).filter(r => r.status === "active").length;
                 const rate = getCommissionRate(activeCount).rate;
@@ -2815,17 +2866,24 @@
           } else if (req.type === "WITHDRAW") {
             // Already deducted when withdrawal was requested; keep deducted on APPROVED.
           }
-          await syncUserToSupabase(user);
+          if (req.type === "DEPOSIT") saved = await syncUserToSupabase(user);
         } else if (decision === "REJECTED" && req.type === "WITHDRAW") {
           const txRef = (user.transactions || []).find(t => t.id === reqId);
           const dWallet = Number(req.deductedWallet ?? txRef?.deductedWallet ?? req.amount ?? 0);
           const dAff = Number(req.deductedAff ?? txRef?.deductedAff ?? 0);
           user.walletBalance = Number(user.walletBalance || 0) + dWallet;
           user.affCommission = Number(user.affCommission || 0) + dAff;
-          await syncUserToSupabase(user);
+          saved = await syncUserToSupabase(user);
         }
       }
-      await upsertRequestToSupabase(req);
+      if (supabaseClient && saved === false) {
+        await supabaseClient.from(SUPABASE_CONFIG.requestsTable).update({ status: "PENDING" }).eq("id", reqId);
+        req.status = "PENDING";
+        decidingRequests.delete(reqId);
+        renderAdminRequests();
+        showToast("ገንዘቡ አልተቀመጠም፤ እንደገና ይሞክሩ");
+        return;
+      }
       saveState(); renderHeader(); if (isLoggedIn) { renderProfileHub(); if (typeof avUpdateBalanceUI === 'function') avUpdateBalanceUI(); } renderAdminRequests();
       showToast(`${reqId} ${decision} `);
     }
